@@ -14,8 +14,9 @@
   if(t!=='light' && t!=='dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t); })();
 </script>
-<link rel="stylesheet" href="css/sgst-base.css?v=1.5.0-2.0.0">
-<link rel="stylesheet" href="css/desktop.css?v=1.5.0-2.0.0">
+<link rel="stylesheet" href="css/sgst-base.css?v=1.5.0-2.0.0-1.0.0">
+<link rel="stylesheet" href="css/sgst-team.css?v=1.5.0-2.0.0-1.0.0">
+<link rel="stylesheet" href="css/desktop.css?v=1.5.0-2.0.0-1.0.0">
 </head>
 <body>
 <a class="dk-skip" href="#view">Pular para o conteúdo</a>
@@ -82,9 +83,9 @@
 </script>
 <!-- configuração do Firebase do projeto (o mesmo arquivo do SGST Documentos) -->
 <script src="config.js"></script>
-<!-- núcleo do app: cópia exata do script do SGST - Acidentes 1.5.0 (dados, cálculos, PDF, sincronização) -->
-<script src="js/sgst-core.js?v=1.5.0-2.0.0"></script>
-<!-- interface desktop (não altera dados) -->
-<script src="js/desktop.js?v=1.5.0-2.0.0"></script>
+<!-- app em um arquivo só (assim tudo carrega junto, mesmo com internet lenta):
+     1) núcleo: cópia exata do script do SGST - Acidentes 1.5.0 (dados, cálculos, PDF, sincronização)
+     2) equipe: login, níveis de acesso e usuários   3) Power BI   4) interface desktop -->
+<script src="js/sgst-app.js?v=1.5.0-2.0.0-1.0.0"></script>
 </body>
 </html>

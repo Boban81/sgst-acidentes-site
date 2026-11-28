@@ -1,0 +1,14 @@
+{
+  "original": "index.html",
+  "original_sha256": "3a6beecc9a30d0c22ae0cc1bb372a454b91928fa51cd3ad92d01b3244a03f408",
+  "versao_nucleo": "1.5.0",
+  "versao_desktop": "2.0.0",
+  "versao_equipe": "1.0.0",
+  "versao_powerbi": "1.0.0",
+  "nucleo_sha256": "60f59ece127c8ada37065a0a55259cb2ff8f000c32fb16abc6e8f8b0fce06d48",
+  "nucleo_no_site_sha256": "60f59ece127c8ada37065a0a55259cb2ff8f000c32fb16abc6e8f8b0fce06d48",
+  "nucleo_no_apk_identico": true,
+  "sgst-base.css_sha256": "961fd692e3c075d957c5e98bc3fb7ba471320e403539a0f952350e2429d57934",
+  "pdf-lib_sha256": "7c987d35af950242a277af004ffc4b328fcbf6626af691738104c7fcaf4730f3",
+  "apk_index_sha256": "66bfa8763e068f855d9a86febd35eea8d449ff478a7a1556bb07350ec69985d4"
+}

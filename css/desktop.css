@@ -427,3 +427,14 @@ kbd{font:600 11.5px/1 var(--font);padding:3px 6px;border-radius:6px;border:1px s
   #view[data-view=occForm] #ishbox .field:has(#ishroot){grid-column:1/-1}
   #view[data-view=occForm] #ishroot{max-width:640px}
 }
+
+/* equipe e Power BI no computador */
+@media (min-width:1024px){
+  #view[data-view=users] .wrap,#view[data-view=account] .wrap{max-width:1100px}
+  #view[data-view=login] .wrap{max-width:none}
+  .team-login{margin-top:6vh}
+  .dk-pm-out{color:var(--red)!important}
+  .dk-pm-out .ic{color:var(--red)!important}
+  .team-gated .dk-search,.team-gated .dk-bell,.team-gated .dk-profile,.team-gated .dk-org,.team-gated #dkUser{visibility:hidden}
+  .dhead .btn{white-space:nowrap}
+}

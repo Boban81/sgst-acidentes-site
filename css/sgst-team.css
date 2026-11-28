@@ -1,0 +1,38 @@
+/* SGST · equipe e Power BI — estilos compartilhados (site e APK). Usa só os tokens do app (claro e escuro). */
+[hidden]{display:none!important}
+.team-login{max-width:420px}
+.team-login h2{font-size:24px;color:var(--ink);margin:6px 0 4px;text-transform:none;letter-spacing:-.01em}
+.team-badge{width:84px;height:84px;margin:0 auto 6px;border-radius:22px;display:grid;place-items:center;background:var(--head);color:#fff;box-shadow:0 0 0 4px var(--brand-red)}
+.team-badge .ic{width:44px;height:44px;stroke-width:1.7}
+.team-form{text-align:left}
+.team-form .field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.team-pass{display:flex;gap:6px}
+.team-pass input{flex:1;min-width:0}
+.team-pass .btn{flex:none;min-height:0}
+.team-err{color:var(--red);font-weight:650;font-size:14px;margin:0 0 10px;background:var(--red-soft);border-radius:var(--r-sm);padding:8px 10px}
+.team-h{margin:0 0 12px;font-size:16px}
+.team-av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#2d4ab3,#e5383b)}
+.team-user{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.team-user.off{opacity:.6}
+.team-user.inv{border-style:dashed}
+.team-ui{min-width:160px}
+.team-user select{width:auto;min-height:40px}
+.team-uact{display:flex;gap:6px;flex-wrap:wrap}
+.team-uact .btn{min-height:38px;padding:6px 12px;font-size:14px}
+.team-noperm{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:44px 20px;color:var(--muted)}
+.team-noperm>.ic{width:44px;height:44px;padding:10px;border-radius:14px;background:var(--amber-soft);color:var(--amber)}
+.team-noperm b{color:var(--ink)}
+.team-acc .actions{margin-top:2px}
+
+/* o que cada nível não vê (as regras da nuvem também bloqueiam) */
+html.role-consulta #newocc,html.role-consulta .regbig,html.role-consulta [data-dknew],html.role-consulta #edit,html.role-consulta #del,
+html.role-consulta [data-ra="edit"],html.role-consulta [data-add],html.role-consulta [data-ed],html.role-consulta [data-del],html.role-consulta #imp,
+html.role-consulta #csvm,html.role-consulta [data-draftgo],html.role-consulta [data-draftdel],html.role-consulta .field:has(#qs),
+html.role-consulta #dkNav [data-dk="new"],html.role-consulta #dkNav [data-dk="csvImp"]{display:none!important}
+html.role-consulta [data-costocc]{pointer-events:none}
+html.role-tecnico #del,html.role-tecnico .dk-danger,html.role-tecnico #imp{display:none!important}
+html.role-consulta #view[data-view=costSet] form#f,html.role-tecnico #view[data-view=costSet] form#f{display:none!important}
+html.team-on:not(.role-admin) #cfg,html.team-on:not(.role-admin) h2:has(+#cfg),html.team-on:not(.role-admin) #clearcfg{display:none!important}
+html.team-on #signup{display:none!important}
+html:not(.role-admin) [data-dk="users"]{display:none!important}
+html:not(.team-on) [data-dk="account"]{display:none!important}
