@@ -1,0 +1,14 @@
+{
+  "name": "SGST Acidentes",
+  "short_name": "SGST Acidentes",
+  "description": "Gestão de acidentes e incidentes de Segurança do Trabalho · SG SST",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1736",
+  "theme_color": "#0b1736",
+  "icons": [
+    { "src": "assets/logo-sgst-acidentes.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
