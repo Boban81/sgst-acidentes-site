@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1736",
-  "theme_color": "#0b1736",
+  "background_color": "#071533",
+  "theme_color": "#071533",
   "icons": [
     { "src": "assets/logo-sgst-acidentes.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

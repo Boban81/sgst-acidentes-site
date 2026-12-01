@@ -164,7 +164,7 @@ Faça do mesmo jeito que você publicou o SGST EPI. Não precisa instalar nada.
   - câmera ao vivo no computador (as fotos entram pelo seletor de arquivos)
   - "notificações" além das pendências calculadas pelo próprio app
 - **O nome com hífen ainda aparece em alguns textos.** Como o núcleo foi mantido idêntico, a boas-vindas, o rodapé do PDF e o nome do arquivo de backup ainda dizem "SGST - Acidentes". Dá para trocar para "SGST Acidentes" mudando só esses textos no núcleo.
-- **A marca na tela é provisória.** O ícone em `assets/logo-sgst-acidentes.svg` é provisório (escudo vermelho sobre o azul-escuro SG SST). Para usar o ícone oficial do SGST Acidentes, substitua o arquivo mantendo o mesmo nome. A coruja da Tempermax continua só nos PDFs.
+- **Identidade visual oficial SG SST (v2.1):** ícone oficial do SGST Acidentes (sirene vermelha) em `assets/logo-sgst-acidentes.svg`, escudo da marca em `assets/marca-sgsst.svg` e paleta oficial (azul-escuro, Vermelho Alerta, Azul Institucional) em `css/sgst-marca.css`, carregado por último. Para voltar ao visual anterior, basta tirar a linha desse CSS do `index.html`. A coruja da Tempermax continua só nos PDFs.
 - **Dados ficam por navegador e por endereço:** cada navegador guarda os dados do seu próprio endereço. Em um computador novo, basta entrar na conta para os dados descerem da nuvem, ou importar um backup.
 
 ## 8. Para quem for mexer no código

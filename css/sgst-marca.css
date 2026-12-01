@@ -1,0 +1,131 @@
+/* =====================================================================
+   SGST Acidentes · identidade visual oficial SG SST (v2.1)
+   Carregado por último (depois de sgst-base.css, sgst-team.css e desktop.css).
+   Só muda aparência: cores, marca, brilhos e cantos. Nenhuma regra de dados,
+   cálculo ou Firebase é tocada. Para voltar ao visual anterior, basta tirar
+   a linha deste arquivo do index.html.
+
+   Paleta SG SST (da arte oficial):
+     Azul Institucional #1f6fe5 · Vermelho Alerta #e5161d · Amarelo Atenção #f7c600
+     Ciano Informação #19c3f0 · Cinza Neutro #c9ced6 · Azul-escuro da marca #071533
+   O SGST Acidentes usa o VERMELHO ALERTA como cor de destaque.
+   ===================================================================== */
+
+:root{
+  --sg-navy-0:#040c22; --sg-navy-1:#071533; --sg-navy-2:#0c1f48; --sg-navy-3:#132c63;
+  --sg-blue:#1f6fe5; --sg-blue-hi:#4d9bff; --sg-red:#e5161d; --sg-red-hi:#ff4a3d; --sg-red-lo:#a50c14;
+  --sg-yellow:#f7c600; --sg-cyan:#19c3f0; --sg-silver:#c9ced6;
+  --sg-glow-red:0 0 0 1px rgba(229,22,29,.55),0 6px 22px rgba(229,22,29,.35);
+  --sg-glow-blue:0 0 0 1px rgba(31,111,229,.45),0 6px 22px rgba(31,111,229,.28);
+  --font-brand:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;
+
+  /* tema claro */
+  --bg:#eef2f8; --surface:#ffffff; --surface2:#f4f7fc; --ink:#0c1630; --muted:#55607a; --line:#dbe2ee;
+  --head:var(--sg-navy-1); --head-ink:#ffffff;
+  --brand:var(--sg-navy-2); --brand-text:#1a5bd0; --brand-soft:#e6efff; --brand-red:var(--sg-red);
+  --glass:var(--sg-red); --glass-ink:#ffffff; --glass-soft:#fde8e8; --focus:var(--sg-blue);
+  --stripe:linear-gradient(90deg,var(--sg-red) 0%,var(--sg-red) 55%,var(--sg-blue) 100%);
+  --accent:var(--sg-red); --accent-ink:#ffffff; --accent-soft:#fde8e8;
+  --red:#c8101a; --red-soft:#fde6e7; --blue:#1a5bd0; --blue-soft:#e3edff;
+  --yellow:var(--sg-yellow); --fire:var(--sg-red); --bar:var(--sg-blue);
+  --side-bg:linear-gradient(180deg,#0c1f48 0%,#071533 45%,#040c22 100%);
+  --side-ink:#c8d3ee; --side-mute:rgba(200,211,238,.55); --side-hover:rgba(77,155,255,.10);
+  --side-active:linear-gradient(90deg,rgba(229,22,29,.30),rgba(229,22,29,.06)); --side-line:rgba(120,160,255,.13);
+  --shadow:0 1px 2px rgba(7,21,51,.06),0 1px 4px rgba(7,21,51,.05);
+  --shadow-md:0 2px 6px rgba(7,21,51,.07),0 12px 30px rgba(7,21,51,.10);
+}
+:root[data-theme=dark]{
+  --bg:#050d22; --surface:#0b1834; --surface2:#112145; --ink:#eaf0fb; --muted:#9fb0d2; --line:#1d3160;
+  --head:#050f27; --brand:#1f6fe5; --brand-text:#8fbcff; --brand-soft:#132a5c;
+  --glass:var(--sg-red); --glass-ink:#ffffff; --glass-soft:#3a1016; --focus:var(--sg-yellow);
+  --accent:var(--sg-red-hi); --accent-soft:#3a1016;
+  --red:#ff5d57; --red-soft:#3a1318; --blue:#6aa9ff; --blue-soft:#132a5c; --bar:var(--sg-blue-hi);
+  --side-bg:linear-gradient(180deg,#0a1a40 0%,#050f27 50%,#030919 100%); --side-line:rgba(120,160,255,.12);
+  --shadow:0 0 0 1px rgba(120,160,255,.05),0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 10px 28px rgba(0,0,0,.45); --shadow-lg:0 16px 44px rgba(0,0,0,.6);
+}
+:root[data-theme=dark] body{background:radial-gradient(1200px 600px at 85% -10%,rgba(31,111,229,.16),transparent 60%),var(--bg);background-attachment:fixed}
+
+/* ---------- botões ---------- */
+.btn.primary,.regbig{background:linear-gradient(180deg,var(--sg-red-hi),var(--sg-red) 55%,var(--sg-red-lo));border-color:var(--sg-red-lo);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.primary:not(:disabled):hover,.regbig:not(:disabled):hover{filter:brightness(1.07);box-shadow:var(--sg-glow-red)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ---------- cabeçalho do celular/tablet (abaixo de 1024 px) ---------- */
+.top{background:linear-gradient(100deg,var(--sg-navy-2) 0%,var(--sg-navy-1) 55%,var(--sg-navy-0) 100%)}
+nav.tabs button[aria-current=page]::before{background:var(--sg-red);box-shadow:0 0 10px rgba(229,22,29,.6)}
+nav.tabs button[aria-current=page] svg{color:var(--sg-red)}
+
+/* ---------- indicadores, módulos e cartões ---------- */
+.kpi{border-top:4px solid var(--sg-red);position:relative}
+.kpi b{color:var(--ink)}
+.dashlink{background:linear-gradient(100deg,var(--sg-navy-2),var(--sg-navy-0));border-left-color:var(--sg-red)}
+.dashlink svg{color:var(--sg-red-hi)}
+.mod:hover{border-color:color-mix(in srgb,var(--sg-red) 40%,var(--line))}
+:root[data-theme=dark] .panel,:root[data-theme=dark] .card,:root[data-theme=dark] .mod,:root[data-theme=dark] .dpanel,
+:root[data-theme=dark] .kpi,:root[data-theme=dark] .dk-card,:root[data-theme=dark] .dk-secc,:root[data-theme=dark] details.sec,:root[data-theme=dark] fieldset{
+  background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)),var(--surface)}
+
+/* ---------- boas-vindas, login e carregando ---------- */
+/* o ícone oficial já tem moldura própria: o selo mostra só o ícone, com brilho vermelho */
+.dk-wbadge{width:104px;height:104px;background:none;box-shadow:none;border-radius:24px}
+.dk-wbadge img{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 30px rgba(229,22,29,.35)}
+.team-badge{background:url(../assets/logo-sgst-acidentes.svg) center/cover no-repeat;box-shadow:0 10px 30px rgba(229,22,29,.35)}
+.team-badge>.ic{display:none}
+.dk-spin{border-top-color:var(--sg-red)}
+.team-av,.dk-av{background:linear-gradient(135deg,var(--sg-blue),var(--sg-red))}
+
+/* ---------- modo apresentação ---------- */
+.pres{background:radial-gradient(1000px 520px at 80% -10%,rgba(31,111,229,.28),transparent 60%),linear-gradient(165deg,#0c1f48 0%,#071533 55%,#030919 100%);--bar:var(--sg-red);--brand-red:var(--sg-red)}
+.pres .stripe{background:linear-gradient(90deg,var(--sg-red),var(--sg-red) 60%,var(--sg-blue))}
+.pres .prog i.on,.pres .foot button[aria-pressed=true]{background:var(--sg-red);border-color:var(--sg-red)}
+.cover .what{color:var(--sg-red-hi)}
+.cover img.dk-cover-logo{border-radius:22%;box-shadow:var(--sg-glow-red)}
+
+/* ---------- assinatura da marca (menu lateral) ---------- */
+.dk-brand-mark{display:none}
+.dk-slogan{display:none}
+
+/* =====================================================================
+   COMPUTADOR (a partir de 1024 px)
+   ===================================================================== */
+@media (min-width:1024px){
+  .dk-side{background:var(--side-bg);box-shadow:inset -1px 0 0 var(--side-line),1px 0 0 rgba(31,111,229,.25)}
+  .dk-brand{gap:10px;padding:0 10px 0 14px;position:relative}
+  .dk-brand::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--sg-red),rgba(31,111,229,.9),transparent);border-radius:2px}
+  .dk-brand-mark{display:block;width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 6px rgba(31,111,229,.35))}
+  .dk-brand>img:not(.dk-brand-mark){display:none}
+  .dk-brand-t b{font-family:var(--font-brand);font-style:italic;font-weight:900;font-size:19px;letter-spacing:.02em;
+    background:linear-gradient(180deg,#ffffff 0%,#dfe4ec 45%,#9aa3b2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .dk-brand-t span{color:var(--sg-red-hi);font-style:italic;font-weight:900;font-size:11px;letter-spacing:.16em}
+  .dk-min .dk-brand-mark{width:30px;height:30px}
+
+  .dk-item:hover{background:var(--side-hover)}
+  .dk-item.on{background:var(--side-active);box-shadow:inset 0 0 0 1px rgba(229,22,29,.25)}
+  .dk-item.on::before{background:var(--sg-red);box-shadow:0 0 10px rgba(229,22,29,.9)}
+  .dk-item.on .ic{color:var(--sg-red-hi)}
+  .dk-item:focus-visible,.dk-user:focus-visible,.dk-collapse:focus-visible{outline-color:var(--sg-yellow)}
+  .dk-item .dk-count{background:rgba(229,22,29,.22);color:#ffb0ab}
+  .dk-present{background:linear-gradient(90deg,rgba(229,22,29,.22),rgba(229,22,29,.06));box-shadow:inset 0 0 0 1px rgba(229,22,29,.3)}
+  .dk-present:hover{background:linear-gradient(90deg,rgba(229,22,29,.34),rgba(229,22,29,.1))}
+  .dk-present .ic{color:var(--sg-red-hi)}
+  .dk-slogan{display:block;margin:2px 4px 0;font-size:11px;font-style:italic;font-weight:650;color:var(--side-mute);text-align:center;letter-spacing:.02em}
+  .dk-min .dk-slogan{display:none}
+
+  /* cabeçalho no computador: claro no tema claro, azul-escuro no escuro, com a faixa da marca */
+  .top{background:var(--surface);position:relative}
+  .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--sg-red),var(--sg-red) 30%,var(--sg-blue) 70%,transparent);opacity:.85;pointer-events:none}
+  :root[data-theme=dark] .top{background:linear-gradient(90deg,#0a1a40,#071533)}
+  .top .dk-search input:focus{border-color:var(--sg-blue);box-shadow:0 0 0 3px rgba(31,111,229,.18)}
+
+  /* títulos e destaques */
+  .dk-h{letter-spacing:-.03em}
+  .dk-eyebrow{color:var(--sg-red)}
+  :root[data-theme=dark] .dk-eyebrow{color:var(--sg-red-hi)}
+  .dk-fi.on{background:var(--brand-soft);color:var(--brand-text);box-shadow:inset 3px 0 0 var(--sg-red)}
+  .dk-table th[aria-sort=ascending],.dk-table th[aria-sort=descending]{color:var(--sg-red)}
+  :root[data-theme=dark] .dk-table th[aria-sort=ascending],:root[data-theme=dark] .dk-table th[aria-sort=descending]{color:var(--sg-red-hi)}
+  .dk-table tbody tr:hover{background:color-mix(in srgb,var(--sg-blue) 6%,var(--surface))}
+  .dk-kpis .kpi,.kpi{border-radius:var(--r-lg)}
+  .dk-card,.dk-secc{border-radius:16px}
+}

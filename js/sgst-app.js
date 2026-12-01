@@ -3008,7 +3008,7 @@ VIEWS.cloud = () => {
   };
   /* tema: mesmo mecanismo e mesma chave do original; só a cor da barra do navegador segue a marca SG SST */
   const coreApply = Theme.apply.bind(Theme);
-  Theme.apply = t => { coreApply(t); const m = qs('meta[name=theme-color]'); if(m) m.setAttribute('content', t === 'dark' ? '#080d1a' : '#0b1736'); if(!qs('#dkProfMenu').hidden) drawProfile(); };
+  Theme.apply = t => { coreApply(t); const m = qs('meta[name=theme-color]'); if(m) m.setAttribute('content', t === 'dark' ? '#050f27' : '#071533'); if(!qs('#dkProfMenu').hidden) drawProfile(); };
   Theme.apply(Theme.get());
 
   /* identidade SG SST no lugar da coruja nas telas (a coruja continua nos PDFs) */

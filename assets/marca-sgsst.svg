@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SG SST">
+  <!-- Escudo da marca SG SST (prata com faixa azul e arco dourado) -->
+  <defs>
+    <linearGradient id="sv" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9ced6"/><stop offset="1" stop-color="#6f7886"/>
+    </linearGradient>
+    <linearGradient id="bl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1a5fd6"/>
+    </linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f5a800"/>
+    </linearGradient>
+  </defs>
+  <!-- escudo -->
+  <path d="M32 4 55 11.5v17c0 15-9.6 26-23 31.5C18.6 54.5 9 43.5 9 28.5v-17z" fill="none" stroke="url(#sv)" stroke-width="4.2" stroke-linejoin="round"/>
+  <path d="M43.5 7.7 55 11.5v17c0 7.6-2.5 14.2-6.8 19.4" fill="none" stroke="url(#bl)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- S -->
+  <path d="M43 18.5H25.5a4 4 0 0 0-4 4v4.2a4 4 0 0 0 4 4h12.8a4 4 0 0 1 4 4V37" fill="none" stroke="url(#sv)" stroke-width="6.4" stroke-linejoin="round"/>
+  <!-- arco dourado com seta -->
+  <path d="M17 44.5c6.8 1.2 15.8-.6 23-5.8" fill="none" stroke="url(#gd)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M36.2 35.4 44.6 34l-2.4 8z" fill="url(#gd)"/>
+</svg>

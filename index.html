@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1736">
+<meta name="theme-color" content="#071533">
 <meta name="description" content="SGST Acidentes · gestão de acidentes e incidentes de Segurança do Trabalho (SG SST)">
 <title>SGST Acidentes</title>
 <link rel="icon" href="assets/logo-sgst-acidentes.svg" type="image/svg+xml">
@@ -14,21 +14,23 @@
   if(t!=='light' && t!=='dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t); })();
 </script>
-<link rel="stylesheet" href="css/sgst-base.css?v=1.5.0-2.0.0-1.0.0">
-<link rel="stylesheet" href="css/sgst-team.css?v=1.5.0-2.0.0-1.0.0">
-<link rel="stylesheet" href="css/desktop.css?v=1.5.0-2.0.0-1.0.0">
+<link rel="stylesheet" href="css/sgst-base.css?v=1.5.0-2.1.0-1.0.0">
+<link rel="stylesheet" href="css/sgst-team.css?v=1.5.0-2.1.0-1.0.0">
+<link rel="stylesheet" href="css/desktop.css?v=1.5.0-2.1.0-1.0.0">
+<link rel="stylesheet" href="css/sgst-marca.css?v=1.5.0-2.1.0-1.0.0">
 </head>
 <body>
 <a class="dk-skip" href="#view">Pular para o conteúdo</a>
 <div id="app">
   <aside class="dk-side" id="dkSide" aria-label="Menu principal">
     <div class="dk-brand">
-      <img src="assets/logo-sgst-acidentes.svg" alt="" width="36" height="36">
+      <img class="dk-brand-mark" src="assets/marca-sgsst.svg" alt="" width="34" height="34">
       <div class="dk-brand-t dk-lbl"><b>SG SST</b><span>Acidentes</span></div>
       <button class="dk-collapse" id="dkCollapse" type="button" aria-controls="dkSide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     </div>
     <nav class="dk-nav" id="dkNav" aria-label="Módulos"></nav>
     <div class="dk-side-foot">
+      <p class="dk-slogan">Prevenir é a nossa missão!</p>
       <button class="dk-item dk-present" id="dkPresent" type="button" title="Modo apresentação (tela cheia)"></button>
       <button class="dk-user" id="dkUser" type="button"></button>
     </div>
@@ -86,6 +88,6 @@
 <!-- app em um arquivo só (assim tudo carrega junto, mesmo com internet lenta):
      1) núcleo: cópia exata do script do SGST - Acidentes 1.5.0 (dados, cálculos, PDF, sincronização)
      2) equipe: login, níveis de acesso e usuários   3) Power BI   4) interface desktop -->
-<script src="js/sgst-app.js?v=1.5.0-2.0.0-1.0.0"></script>
+<script src="js/sgst-app.js?v=1.5.0-2.1.0-1.0.0"></script>
 </body>
 </html>

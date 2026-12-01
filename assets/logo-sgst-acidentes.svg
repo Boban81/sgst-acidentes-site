@@ -1,15 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SG SST Acidentes">
-  <!-- Marca provisória SG SST · Acidentes (azul-escuro da marca + vermelho do app).
-       Para usar o ícone oficial, substitua este arquivo mantendo o mesmo nome. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SGST Acidentes">
+  <!-- Ícone oficial SGST Acidentes · marca SG SST (sirene vermelha + arco prateado) -->
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#16244f"/>
-      <stop offset="1" stop-color="#0a1330"/>
+    <radialGradient id="bg" cx=".5" cy=".42" r=".75">
+      <stop offset="0" stop-color="#5a0a10"/><stop offset=".55" stop-color="#1c0508"/><stop offset="1" stop-color="#0a0204"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5a4f"/><stop offset=".5" stop-color="#e5161d"/><stop offset="1" stop-color="#8f0610"/>
     </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6a5c"/><stop offset=".55" stop-color="#e5161d"/><stop offset="1" stop-color="#9c0712"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ced6"/><stop offset="1" stop-color="#7d8592"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9ecf1"/><stop offset=".55" stop-color="#9aa2ae"/><stop offset="1" stop-color="#e5161d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd2a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ff3b2f" stop-opacity=".55"/><stop offset="1" stop-color="#ff1a1a" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#g)"/>
-  <path d="M32 10.5 49 17v13.2c0 11-7.2 19.4-17 23.3-9.8-3.9-17-12.3-17-23.3V17z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M32 17.2 43.2 21.5v8.9c0 7.4-4.6 13-11.2 15.9-6.6-2.9-11.2-8.5-11.2-15.9v-8.9z" fill="#e5383b"/>
-  <path d="M32 24.5v9.5" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
-  <circle cx="32" cy="39.6" r="2.3" fill="#fff"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#bg)" stroke="url(#rim)" stroke-width="3"/>
+  <circle cx="32" cy="27" r="17" fill="url(#glow)"/>
+  <!-- arco prateado -->
+  <path d="M9.5 38.5c3.5 7 13 10.4 24 9.2 9.6-1 17.6-5.4 21-11.6" fill="none" stroke="url(#arc)" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- sirene -->
+  <path d="M22 37V27.5a10 10 0 0 1 20 0V37z" fill="url(#dome)"/>
+  <path d="M25.6 34.5v-7a6.4 6.4 0 0 1 4.4-6.1" fill="none" stroke="#ffb3a6" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="32" cy="28.5" rx="2.4" ry="4.2" fill="#fff6e8"/>
+  <rect x="18.5" y="36.5" width="27" height="6.5" rx="2" fill="url(#silver)"/>
+  <path d="M32 8.6v3.6M19.3 13.6l2.5 2.6M44.7 13.6l-2.5 2.6" stroke="#ff5a4f" stroke-width="2.4" stroke-linecap="round"/>
 </svg>
