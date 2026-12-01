@@ -2057,10 +2057,15 @@ VIEWS.cloud = () => {
       <p class="team-err" id="tpw-err" role="alert" hidden></p>
       <button class="btn primary" type="submit">Trocar senha</button>
     </form>
+    ${Team.can('admin') ? `<h2>Contas da equipe</h2>
+    <div class="panel stack"><p class="small muted" style="margin:0">Como administrador, você muda aqui o <b>nível de acesso</b> (cargo), o nome, desativa ou reativa e envia uma <b>nova senha</b> para cada pessoa.</p>
+      <div class="actions"><button class="btn" type="button" id="tnewu">Cadastrar novo usuário</button></div></div>
+    <div id="tulist" class="stack">${Cloud.user && navigator.onLine ? '<div class="panel muted small">Carregando…</div>' : '<div class="panel muted small">Conecte-se à internet para ver e editar as contas.</div>'}</div>` : ''}
     <h2>Sair</h2>
     <div class="panel stack"><p class="small muted" style="margin:0">Ao sair, este aparelho apaga a cópia local. Os dados continuam na nuvem.</p><button class="btn danger" id="tout">Sair da conta</button></div>`,
     after(){
       q('#tout').onclick = () => Team.logout();
+      if(Team.can('admin')){ const nb = q('#tnewu'); if(nb) nb.onclick = () => go('users'); teamList('account'); }
       const f = q('#tpw'), err = t => { const e = q('#tpw-err'); e.textContent = t; e.hidden = !t; };
       f.onsubmit = async ev => {
         ev.preventDefault(); err('');
@@ -2112,6 +2117,45 @@ VIEWS.cloud = () => {
     await Cloud.db.collection('sgstUsers').doc(uid).update({...patch, updatedAt:nowISO(), updatedBy:this.session().email});
   };
 
+  /* lista da equipe com edição (nível/cargo, nome, ativo, nova senha) — usada em Usuários e em Minha conta */
+  async function teamList(view){
+        const online = !!Cloud.user && navigator.onLine;
+        if(!online) return;
+        const loadList = () => teamList(view);
+        let data;
+        try{ data = await Team.listUsers(); }catch(e){ const box = q('#tulist'); if(box) box.innerHTML = `<div class="panel" style="color:var(--red)">Não foi possível carregar os usuários: ${esc(/permission/i.test(e.message || e.code || '') ? 'a nuvem recusou o acesso (confira as regras do Firestore no LEIA-ME).' : (e.message || e))}</div>`; return; }
+        const box = q('#tulist'); if(!box || cur().v !== view) return;   /* a tela pode ter sido redesenhada pela sincronização */
+        const me = Team.session().uid;
+        const users = data.users.sort((a,b) => (b.workspaceId === b.uid) - (a.workspaceId === a.uid) || String(a.name || a.email).localeCompare(String(b.name || b.email), 'pt-BR'));
+        box.innerHTML = users.map(u => {
+          const owner = u.uid === u.workspaceId, self = u.uid === me, act = u.active !== false;
+          return `<div class="panel team-user${act ? '' : ' off'}" data-uid="${esc(u.uid)}">
+            <span class="team-av">${esc(initials(u.name || u.email))}</span>
+            <span class="grow team-ui"><b>${esc(u.name || '(sem nome)')}</b>${self ? ' <span class="small muted">(você)</span>' : ''}<br><span class="small muted">${esc(u.email || '')}</span></span>
+            ${owner ? '<span class="chip c-rec">Dono da conta · Administrador</span><span class="team-uact"><button class="btn" data-uname>Nome</button></span>' :
+              `<select data-urole aria-label="Nível de ${esc(u.name || u.email)}" ${self ? 'disabled title="Você não pode mudar o seu próprio nível"' : ''}>${Object.entries(ROLES).map(([k,x]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select>
+               <span class="chip ${act ? 'c-ok' : 'c-venc'}">${act ? 'Ativo' : 'Desativado'}</span>
+               <span class="team-uact"><button class="btn" data-ureset>Redefinir senha</button><button class="btn" data-uname>Nome</button>${self ? '' : `<button class="btn ${act ? 'danger' : ''}" data-uactive>${act ? 'Desativar' : 'Reativar'}</button>`}</span>`}
+          </div>`;
+        }).join('') + data.invites.map(i => `<div class="panel team-user inv"><span class="team-av">${esc(initials(i.name || i.email))}</span><span class="grow team-ui"><b>${esc(i.name || i.email)}</b><br><span class="small muted">${esc(i.email)} · convite pendente (${esc(roleLabel(i.role))})</span></span><span class="chip c-warn">Aguardando primeiro acesso</span></div>`).join('')
+          || '<div class="panel muted small">Nenhum usuário cadastrado ainda.</div>';
+        box.querySelectorAll('[data-uid]').forEach(row => {
+          const uid = row.dataset.uid, u = users.find(x => x.uid === uid);
+          const rs = row.querySelector('[data-urole]');
+          if(rs) rs.onchange = async () => { try{ await Team.updateUser(uid, {role:rs.value}); logHist('Usuário', `${u.name || u.email}: nível ${roleLabel(rs.value)}`); toast('Nível alterado'); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); loadList(); } };
+          const ra = row.querySelector('[data-uactive]');
+          if(ra) ra.onclick = async () => {
+            const on = u.active === false;
+            if(!on && !confirmDo(`Desativar ${u.name || u.email}? A pessoa perde o acesso na hora (os registros dela continuam).`)) return;
+            try{ await Team.updateUser(uid, {active:on}); logHist('Usuário', `${u.name || u.email}: ${on ? 'reativado' : 'desativado'}`); toast(on ? 'Usuário reativado' : 'Usuário desativado'); loadList(); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); }
+          };
+          const rn = row.querySelector('[data-uname]');
+          if(rn) rn.onclick = async () => { const n = prompt('Nome do usuário:', u.name || ''); if(n === null || !trim(n)) return; try{ await Team.updateUser(uid, {name:trim(n)}); toast('Nome alterado'); loadList(); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); } };
+          const rr = row.querySelector('[data-ureset]');
+          if(rr) rr.onclick = async () => { if(!confirmDo(`Enviar para ${u.email} um e-mail para criar uma nova senha?`)) return; try{ await Cloud.auth.sendPasswordResetEmail(u.email); toast('E-mail de nova senha enviado (peça para conferir o spam)'); }catch(e){ toast(authMsg(e)); } };
+        });
+      }
+
   VIEWS.users = (r) => {
     const online = !!Cloud.user && navigator.onLine;
     return { title:'Usuários', html:`
@@ -2146,41 +2190,7 @@ VIEWS.cloud = () => {
         }catch(e){ err(authMsg(e)); }
         finally{ b.disabled = false; b.textContent = 'Criar usuário'; }
       };
-      async function loadList(){
-        if(!online) return;
-        let data;
-        try{ data = await Team.listUsers(); }catch(e){ const box = q('#tulist'); if(box) box.innerHTML = `<div class="panel" style="color:var(--red)">Não foi possível carregar os usuários: ${esc(/permission/i.test(e.message || e.code || '') ? 'a nuvem recusou o acesso (confira as regras do Firestore no LEIA-ME).' : (e.message || e))}</div>`; return; }
-        const box = q('#tulist'); if(!box || cur().v !== 'users') return;   /* a tela pode ter sido redesenhada pela sincronização */
-        const me = Team.session().uid;
-        const users = data.users.sort((a,b) => (b.workspaceId === b.uid) - (a.workspaceId === a.uid) || String(a.name || a.email).localeCompare(String(b.name || b.email), 'pt-BR'));
-        box.innerHTML = users.map(u => {
-          const owner = u.uid === u.workspaceId, self = u.uid === me, act = u.active !== false;
-          return `<div class="panel team-user${act ? '' : ' off'}" data-uid="${esc(u.uid)}">
-            <span class="team-av">${esc(initials(u.name || u.email))}</span>
-            <span class="grow team-ui"><b>${esc(u.name || '(sem nome)')}</b>${self ? ' <span class="small muted">(você)</span>' : ''}<br><span class="small muted">${esc(u.email || '')}</span></span>
-            ${owner ? '<span class="chip c-rec">Dono da conta · Administrador</span><span class="team-uact"><button class="btn" data-uname>Nome</button></span>' :
-              `<select data-urole aria-label="Nível de ${esc(u.name || u.email)}" ${self ? 'disabled title="Você não pode mudar o seu próprio nível"' : ''}>${Object.entries(ROLES).map(([k,x]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select>
-               <span class="chip ${act ? 'c-ok' : 'c-venc'}">${act ? 'Ativo' : 'Desativado'}</span>
-               <span class="team-uact"><button class="btn" data-ureset>Redefinir senha</button><button class="btn" data-uname>Nome</button>${self ? '' : `<button class="btn ${act ? 'danger' : ''}" data-uactive>${act ? 'Desativar' : 'Reativar'}</button>`}</span>`}
-          </div>`;
-        }).join('') + data.invites.map(i => `<div class="panel team-user inv"><span class="team-av">${esc(initials(i.name || i.email))}</span><span class="grow team-ui"><b>${esc(i.name || i.email)}</b><br><span class="small muted">${esc(i.email)} · convite pendente (${esc(roleLabel(i.role))})</span></span><span class="chip c-warn">Aguardando primeiro acesso</span></div>`).join('')
-          || '<div class="panel muted small">Nenhum usuário cadastrado ainda.</div>';
-        box.querySelectorAll('[data-uid]').forEach(row => {
-          const uid = row.dataset.uid, u = users.find(x => x.uid === uid);
-          const rs = row.querySelector('[data-urole]');
-          if(rs) rs.onchange = async () => { try{ await Team.updateUser(uid, {role:rs.value}); logHist('Usuário', `${u.name || u.email}: nível ${roleLabel(rs.value)}`); toast('Nível alterado'); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); loadList(); } };
-          const ra = row.querySelector('[data-uactive]');
-          if(ra) ra.onclick = async () => {
-            const on = u.active === false;
-            if(!on && !confirmDo(`Desativar ${u.name || u.email}? A pessoa perde o acesso na hora (os registros dela continuam).`)) return;
-            try{ await Team.updateUser(uid, {active:on}); logHist('Usuário', `${u.name || u.email}: ${on ? 'reativado' : 'desativado'}`); toast(on ? 'Usuário reativado' : 'Usuário desativado'); loadList(); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); }
-          };
-          const rn = row.querySelector('[data-uname]');
-          if(rn) rn.onclick = async () => { const n = prompt('Nome do usuário:', u.name || ''); if(n === null || !trim(n)) return; try{ await Team.updateUser(uid, {name:trim(n)}); toast('Nome alterado'); loadList(); }catch(e){ toast('Não foi possível alterar: ' + (e.message || e)); } };
-          const rr = row.querySelector('[data-ureset]');
-          if(rr) rr.onclick = async () => { if(!confirmDo(`Enviar para ${u.email} um e-mail para criar uma nova senha?`)) return; try{ await Cloud.auth.sendPasswordResetEmail(u.email); toast('E-mail de nova senha enviado (peça para conferir o spam)'); }catch(e){ toast(authMsg(e)); } };
-        });
-      }
+      const loadList = () => teamList('users');
       loadList();
     }};
   };
