@@ -1866,6 +1866,7 @@ VIEWS.cloud = () => {
     try{ Cloud.stop(); }catch(e){}
     try{ if(Cloud.auth) await Cloud.auth.signOut(); }catch(e){}
     await this.wipeLocal();
+    try{ localStorage.removeItem('sgst-last-email'); }catch(e){}
     P.session = null; P.name = ''; await savePrefs();
     try{ sessionStorage.setItem('sgst-flash', 'Você saiu da conta.'); }catch(e){}
     location.reload();
@@ -1875,6 +1876,7 @@ VIEWS.cloud = () => {
     try{ Cloud.stop(); }catch(e){}
     try{ if(Cloud.auth) await Cloud.auth.signOut(); }catch(e){}
     await this.wipeLocal();
+    try{ localStorage.removeItem('sgst-last-email'); }catch(e){}
     P.session = null; await savePrefs();
     try{ sessionStorage.setItem('sgst-flash', msg); }catch(e){}
     location.reload();
@@ -1988,16 +1990,16 @@ VIEWS.cloud = () => {
 
   VIEWS.login = () => {
     let flash = ''; try{ flash = sessionStorage.getItem('sgst-flash') || ''; sessionStorage.removeItem('sgst-flash'); }catch(e){}
-    const last = (() => { try{ return localStorage.getItem('sgst-last-email') || ''; }catch(e){ return ''; } })();
+    try{ localStorage.removeItem('sgst-last-email'); }catch(e){}   /* v2.1: o site não lembra mais o e-mail de quem saiu */
     return { title:'Entrar', html:`
     <div class="welcome stack team-login">
       <div class="team-badge" aria-hidden="true">${icon('shield')}</div>
       <h2>SGST Acidentes</h2>
       <p class="muted" style="margin-top:0">Entre com o e-mail e a senha cadastrados pelo administrador.</p>
       ${flash ? `<div class="banner" role="status">${esc(flash)}</div>` : ''}
-      <form id="tlogin" class="panel team-form" autocomplete="on">
-        <div class="field"><label class="lbl" for="tl-email">E-mail</label><input type="email" id="tl-email" name="email" value="${esc(last)}" required autocomplete="username" inputmode="email"></div>
-        <div class="field"><label class="lbl" for="tl-pass">Senha</label><div class="team-pass"><input type="password" id="tl-pass" name="password" required minlength="6" autocomplete="current-password"><button type="button" class="btn" id="tl-show" aria-pressed="false">Mostrar</button></div></div>
+      <form id="tlogin" class="panel team-form" autocomplete="off">
+        <div class="field"><label class="lbl" for="tl-email">E-mail</label><input type="email" id="tl-email" name="email" value="" required autocomplete="off" inputmode="email" readonly></div>
+        <div class="field"><label class="lbl" for="tl-pass">Senha</label><div class="team-pass"><input type="password" id="tl-pass" name="password" required minlength="6" autocomplete="new-password" readonly><button type="button" class="btn" id="tl-show" aria-pressed="false">Mostrar</button></div></div>
         <p class="team-err" id="tl-err" role="alert" hidden></p>
         <button class="btn primary full" type="submit" id="tl-go">Entrar</button>
         <button class="btn full" type="button" id="tl-forgot" style="margin-top:8px">Esqueci minha senha</button>
@@ -2014,7 +2016,6 @@ VIEWS.cloud = () => {
         const email = trim(f.email.value), pw = f.password.value;
         if(!email || !f.email.checkValidity()) return loginMsg('Digite um e-mail válido.');
         if(pw.length < 6) return loginMsg('A senha tem pelo menos 6 caracteres.');
-        try{ localStorage.setItem('sgst-last-email', email); }catch(e){}
         Team.login(email, pw);
       };
       q('#tl-forgot').onclick = async () => {
@@ -2024,7 +2025,16 @@ VIEWS.cloud = () => {
         try{ await Cloud.auth.sendPasswordResetEmail(email); loginMsg(''); toast('Se o e-mail estiver cadastrado, chega uma mensagem para criar uma nova senha (confira o spam).'); }
         catch(e){ loginMsg(authMsg(e)); }
       };
-      (f.email.value ? f.password : f.email).focus();
+      /* caixas sempre vazias ao abrir: só liberam a digitação no clique (o navegador não preenche sozinho)
+         e, se o navegador preencher mesmo assim, são limpas logo depois — a não ser que a pessoa já tenha digitado */
+      const typed = new Set();
+      [f.email, f.password].forEach(el => {
+        el.addEventListener('focus', () => el.removeAttribute('readonly'));
+        el.addEventListener('input', ev => { if(ev.isTrusted && ev.inputType) typed.add(el); });
+      });
+      const wipe = () => [f.email, f.password].forEach(el => { if(!typed.has(el) && el.value) el.value = ''; });
+      [0, 150, 600, 1500].forEach(t => setTimeout(wipe, t));
+      f.email.focus();
       document.documentElement.classList.add('team-gated');
     }};
   };
