@@ -1765,7 +1765,7 @@ VIEWS.cloud = () => {
    Não muda o formato dos registros. Define só:
      - em qual espaço da nuvem o app lê e grava (o da empresa, que é o da
        conta do dono: workspaces/{uid do dono}, onde os dados já estão);
-     - quem pode o quê (admin, técnico, só consulta);
+     - quem pode o quê (admin, técnico em segurança, gerente — os códigos gravados na nuvem continuam admin, tecnico e consulta);
      - a tela de login, o cadastro de usuários e "Minha conta".
    Sem Firebase configurado, o app funciona como antes (uso local).
    As regras do Firestore (firestore.rules) garantem as permissões também
@@ -1775,8 +1775,8 @@ VIEWS.cloud = () => {
   const TEAM_VERSION = '1.0.0';
   const ROLES = {
     admin:    {l:'Administrador', d:'Tudo: registrar, editar, excluir, custos e parâmetros, importar backup, sincronização e usuários.'},
-    tecnico:  {l:'Técnico',       d:'Registra, edita e investiga ocorrências, lança custos, cadastra setores e importa planilha. Não exclui ocorrências, não altera parâmetros de custo e não gerencia usuários.'},
-    consulta: {l:'Só consulta',   d:'Vê ocorrências, dashboard e apresentação, gera PDF e exporta para o Power BI. Não altera nada.'},
+    tecnico:  {l:'Técnico em Segurança',       d:'Registra, edita e investiga ocorrências, lança custos, cadastra setores e importa planilha. Não exclui ocorrências, não altera parâmetros de custo e não gerencia usuários.'},
+    consulta: {l:'Gerente',       d:'Acompanha sem alterar: vê ocorrências, dashboard e apresentação, gera PDF e exporta para o Power BI. Não altera nada.'},
   };
   const roleLabel = r => (ROLES[r] || {l:'—'}).l;
   const q = s => document.querySelector(s);
