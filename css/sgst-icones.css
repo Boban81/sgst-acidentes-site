@@ -1,0 +1,17 @@
+/* SGST Acidentes · Ícones SG SST v1.6.0
+   Padrão único da família SG SST: Lucide, traço 2 px, pontas arredondadas, cor herdada do tema.
+   Carregado por último: só acerta traço, tamanhos e cores dos ícones; não muda layout. */
+svg.ic,.ic{stroke-width:2}
+.dk-item .ic{stroke-width:2}
+.ic.i22{width:22px;height:22px}
+.dashlink .dl-arrow{width:20px;height:20px;color:#fff;flex:none}
+.dk-sort .ic{width:14px;height:14px;vertical-align:-.15em;opacity:.8}
+.lrow .ib.del{color:var(--red)!important}
+button:disabled .ic,.btn:disabled .ic{opacity:.45}
+.empty::before{content:'';display:block;width:36px;height:36px;margin:0 auto 10px;background:currentColor;opacity:.5;-webkit-mask:var(--e-ic) center/contain no-repeat;mask:var(--e-ic) center/contain no-repeat}
+.empty{--e-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 12 16 12 14 15 10 15 8 12 2 12' /%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z' /%3E%3C/svg%3E")}
+.empty.e-nf{--e-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m13.5 8.5-5 5' /%3E%3Cpath d='m8.5 8.5 5 5' /%3E%3Ccircle cx='11' cy='11' r='8' /%3E%3Cpath d='m21 21-4.3-4.3' /%3E%3C/svg%3E")}
+.toast.t-ok,.toast.t-err{display:flex;align-items:center;gap:8px;text-align:left;width:max-content;max-width:min(90vw,520px)}
+.toast .ic{width:20px;height:20px;flex:none}
+.toast.t-ok .ic{color:#4ade80}.toast.t-err .ic{color:#f87171}
+:root[data-theme=dark] .toast.t-ok .ic{color:#15803d}:root[data-theme=dark] .toast.t-err .ic{color:#b91c1c}

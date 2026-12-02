@@ -1,6 +1,6 @@
 
 "use strict";
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const APP_NAME = 'SGST - Acidentes';
 const FIREBASE_VER = '10.12.2';
 
@@ -28,35 +28,19 @@ const fmtDateTime = iso => { if(!iso) return '—'; const d = new Date(iso); if(
 const WEEKDAYS = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 const weekDayOf = iso => { const d = new Date((iso||'')+'T12:00:00'); return isNaN(d) ? '' : WEEKDAYS[d.getDay()]; };
 const trim = s => String(s ?? '').trim();
-function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status');
+  const m = String(msg), err = /^(Não |Sem |Precisa |Limite )|incorret/i.test(m), ok = !err && !/já |não /i.test(m) && /(salv[oa]s?|registrad[oa]s?|excluíd[oa]|importad[oa]s?|exportad[oa]s?|baixado|gerado|alterad[oa]|trocada|sincronizado|reativado|atualizado|copiado)\b/i.test(m);
+  if(err || ok){ t.classList.add(err ? 't-err' : 't-ok'); t.innerHTML = icon(err ? 'circle-x' : 'circle-check') + '<span></span>'; t.lastChild.textContent = m; } else t.textContent = m;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
 const TYPE_CODE = t => { t = String(t||''); if(/CO2|CO₂/i.test(t)) return 'CO₂'; if(/água|agua|H2O/i.test(t)) return 'H₂O'; if(/espuma/i.test(t)) return 'ESP'; if(/\bK\b|classe k/i.test(t)) return 'K'; if(/BC/.test(t) && !/ABC/.test(t)) return 'BC'; if(/ABC|pó|po /i.test(t)) return 'ABC'; return ''; };
-function extIcon(type, size=40, cls='ico'){
-  const code = TYPE_CODE(type);
-  return `<svg class="${cls}" viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" style="stroke:none">
-    <path d="M27 10c6 1 10 5 10 11v14" style="fill:none;stroke:#1a1c1e;stroke-width:2.6;stroke-linecap:round"/>
-    <path d="M35 35l3 6h-6z" style="fill:#1a1c1e"/>
-    <path d="M18 7h8l9-3v3l-9 3h-8z" style="fill:#1a1c1e"/>
-    <rect x="19" y="9" width="7" height="6" rx="1" style="fill:#3b3f43"/>
-    <rect x="13" y="14" width="19" height="31" rx="8" style="fill:#c8102e"/>
-    <rect x="15.5" y="16" width="4" height="26" rx="2" style="fill:#e8505f;opacity:.55"/>
-    <rect x="13" y="24" width="19" height="11" style="fill:#fff"/>
-    ${code ? `<text x="22.5" y="32.4" text-anchor="middle" style="fill:#1a1c1e;font:800 ${code.length>2?6.6:8}px system-ui,Roboto,sans-serif">${code}</text>` : ''}
-  </svg>`;
-}
 const occIcon = t => t==='INCIDENTE'
-  ? `<span class="occico occb occb-inc" role="img" aria-label="Incidente">${icon('alert')}</span>`
-  : t==='ACIDENTE' ? `<span class="occico occb occb-acc" role="img" aria-label="Acidente">${icon('cross')}</span>`
-  : `<span class="occico occb" role="img" aria-label="Ocorrência">${icon('file')}</span>`;
-const ICON = {
-  plus:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  check:'<svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
-  qr:'<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
-  share:'<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
-};
+  ? `<span class="occico occb occb-inc" role="img" aria-label="Incidente">${icon('triangle-alert')}</span>`
+  : t==='ACIDENTE' ? `<span class="occico occb occb-acc" role="img" aria-label="Acidente">${icon('siren')}</span>`
+  : `<span class="occico occb" role="img" aria-label="Ocorrência">${icon('file-text')}</span>`;
 
-/* ---------- ícones (SVG de contorno, um só estilo; funcionam offline) ---------- */
-const IC = {"home": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "flame": "<path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z\"/>", "clipboard": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M8.5 11l1.8 1.8 3.4-3.4M8.5 16.5h7\"/>", "file": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 12h6M9 15.5h6M9 19h3.5\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><path d=\"M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.7 3 5.7\"/>", "calc": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01\"/>", "badge": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><circle cx=\"9\" cy=\"12\" r=\"2.2\"/><path d=\"M6 16.5c.6-1.4 1.7-2 3-2s2.4.6 3 2M14.5 10.5h4M14.5 14h3M10 6V4h4v2\"/>", "helmet": "<path d=\"M4 16a8 8 0 0 1 16 0\"/><path d=\"M2.5 16h19v2.5h-19zM12 8V5.5M9 9.5l-.8-3M15 9.5l.8-3\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2\"/><path d=\"M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2\"/>", "ruler": "<path d=\"M4 20 20 4v16z\"/><path d=\"M8 20v-2M12 20v-3M16 20v-2M20 16h-2M20 12h-3M20 8h-2\"/>", "vote": "<path d=\"M4 13h16v7H4z\"/><path d=\"M8 13V5h8v8M10 9l1.5 1.5L14 8\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "image": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.8\"/><path d=\"M20.5 16l-5-5-9 8.5\"/>", "qr": "<path d=\"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2M14 20h2M20 14v2\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4.5M12 17.5h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.8h.01\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.3l2.8 2.8L16.2 9.6\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "x-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 9l6 6M15 9l-6 6\"/>", "minus": "<path d=\"M6 12h12\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5V12l3 2\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14.3-4.3L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.3L20 15M20 20v-5h-5\"/>", "extlink": "<path d=\"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5\"/>", "machine": "<rect x=\"3\" y=\"10\" width=\"18\" height=\"9\" rx=\"1.5\"/><path d=\"M7 10V6h6v4M16 10V7.5M6.5 14.5h3\"/><circle cx=\"15.5\" cy=\"14.5\" r=\"1.5\"/>", "chevron": "<path d=\"M9 6l6 6-6 6\"/>", "chart": "<path d=\"M4 20h16M7 16v-5M12 16V6M17 16v-8\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/><path d=\"M8.5 12l2.3 2.3 4.7-4.6\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>", "paperclip": "<path d=\"M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8\"/>", "sparkles": "<path d=\"M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z\"/><path d=\"M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "pin": "<path d=\"M12 21s-6-5.5-6-10.5a6 6 0 0 1 12 0C18 15.5 12 21 12 21z\"/><circle cx=\"12\" cy=\"10.5\" r=\"2.2\"/>", "extinguisher": "<rect x=\"7\" y=\"8\" width=\"8\" height=\"14\" rx=\"3.5\"/><path d=\"M9 5h4v3H9zM9 5l7-2M14 6c3 .5 5 2.5 5 6v6\"/>", "cross": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/>", "warn-tri": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4.5M12 17.5h.01\"/>", "dollar": "<path d=\"M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.6 0-4.3 1.3-4.3 3.1 0 4.3 9 2.3 9 6.8 0 1.9-1.9 3.2-4.7 3.2-2.3 0-4-.9-4.8-2.3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "grid": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16\"/>"};
-function icon(n, cls=''){ return `<svg class="ic${cls ? ' '+cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`; }
+/* ---------- ícones: biblioteca única SG SST (Lucide, licença ISC). Funcionam offline. ---------- */
+const IC = {"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M18 17V9\" /><path d=\"M13 17V5\" /><path d=\"M8 17v-3\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","siren":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\" /><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\" /><path d=\"M21 12h1\" /><path d=\"M18.5 4.5 18 5\" /><path d=\"M2 12h1\" /><path d=\"M12 2v1\" /><path d=\"m4.929 4.929.707.707\" /><path d=\"M12 12v6\" />","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M12 18v-6\" /><path d=\"m9 15 3 3 3-3\" />","file-up":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M12 12v6\" /><path d=\"m15 15-3-3-3 3\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","circle-dollar-sign":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" /><path d=\"M12 18V6\" />","building-2":"<path d=\"M10 12h4\" /><path d=\"M10 8h4\" /><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","keyboard":"<path d=\"M10 8h.01\" /><path d=\"M12 12h.01\" /><path d=\"M14 8h.01\" /><path d=\"M16 12h.01\" /><path d=\"M18 8h.01\" /><path d=\"M6 8h.01\" /><path d=\"M7 16h10\" /><path d=\"M8 12h.01\" /><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" />","circle-user-round":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\" /><circle cx=\"12\" cy=\"11\" r=\"4\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","hard-drive-download":"<path d=\"M10 18h.01\" /><path d=\"M12 2v8\" /><path d=\"m15 7-3 3-3-3\" /><path d=\"M6 18h.01\" /><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" />","hard-drive-upload":"<path d=\"M10 18h.01\" /><path d=\"M12 2v8\" /><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"m15 5-3-3-3 3\" />","sheet":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\" /><line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\" /><line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\" /><line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\" />","file-chart-column":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M8 18v-1\" /><path d=\"M12 18v-6\" /><path d=\"M16 18v-3\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /><path d=\"M12 2v2\" /><path d=\"M12 20v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"m17.66 17.66 1.41 1.41\" /><path d=\"M2 12h2\" /><path d=\"M20 12h2\" /><path d=\"m6.34 17.66-1.41 1.41\" /><path d=\"m19.07 4.93-1.41 1.41\" />","log-out":"<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />","circle-x":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m15 9-6 6\" /><path d=\"m9 9 6 6\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","minus":"<path d=\"M5 12h14\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />","calendar-days":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />","shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\" /><path d=\"m7 9 5-5 5 5\" />","chevrons-left":"<path d=\"m11 17-5-5 5-5\" /><path d=\"m18 17-5-5 5-5\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","trash-2":"<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /><circle cx=\"6\" cy=\"12\" r=\"3\" /><circle cx=\"18\" cy=\"19\" r=\"3\" /><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","image-plus":"<path d=\"M16 5h6\" /><path d=\"M19 2v6\" /><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" /><circle cx=\"9\" cy=\"9\" r=\"2\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />","presentation":"<path d=\"M2 3h20\" /><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\" /><path d=\"m7 21 5-5 5 5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","search":"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />","inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" />","search-x":"<path d=\"m13.5 8.5-5 5\" /><path d=\"m8.5 8.5 5 5\" /><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" />","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","file-exclamation-point":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />"};
+function icon(n, cls=''){ return `<svg class="ic${cls ? ' '+cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`; }
 
 /* ---------- armazenamento local (IndexedDB, com reserva em localStorage) ---------- */
 const DB = {
@@ -262,12 +246,12 @@ function sitHTML(compact){
   const cnt = lvl==='ok' ? 'Nenhuma ocorrência em aberto e todos os custos lançados.' : [crit.length ? `${crit.length} crítico${crit.length>1?'s':''}` : '', warn.length ? `${warn.length} de atenção` : ''].filter(Boolean).join(' · ');
   const items = [...crit.map(x => ({...x, k:'crit'})), ...warn.map(x => ({...x, k:'warn'}))]; SIT_GO = items;
   return `<section class="sit sit-${lvl}${compact ? ' compact' : ''}" aria-label="Pendências">
-    <div class="sit-hd"><span class="sit-ic">${icon(lvl==='crit' ? 'x-circle' : lvl==='warn' ? 'alert' : 'check-circle')}</span><div class="grow"><b>${head}</b><small>${esc(cnt)}</small></div></div>
-    ${items.length ? `<div class="sit-list">${items.map((x,i) => `<button class="sit-row s-${x.k}" data-sgo="${i}"><i></i><span>${esc(x.t)}</span>${icon('chevron','chev')}</button>`).join('')}</div>` : ''}
+    <div class="sit-hd"><span class="sit-ic">${icon(lvl==='crit' ? 'circle-x' : lvl==='warn' ? 'triangle-alert' : 'circle-check')}</span><div class="grow"><b>${head}</b><small>${esc(cnt)}</small></div></div>
+    ${items.length ? `<div class="sit-list">${items.map((x,i) => `<button class="sit-row s-${x.k}" data-sgo="${i}"><i></i><span>${esc(x.t)}</span>${icon('chevron-right','chev')}</button>`).join('')}</div>` : ''}
   </section>`;
 }
 function bindSit(){ document.querySelectorAll('[data-sgo]').forEach(b => b.onclick = () => { const x = SIT_GO[+b.dataset.sgo]; if(!x) return; if(['occs','costSet'].includes(x.v)){ stack = [{v:x.v, ...x.p}]; render(true); } else go(x.v, {...x.p}); }); }
-const KPI_IC = {ok:'check-circle', warn:'alert', venc:'x-circle', info:'info', n:'minus'};
+const KPI_IC = {ok:'circle-check', warn:'triangle-alert', venc:'circle-x', info:'info', n:'minus'};
 const kpiBox = (v, l, sub, k='n', ic) => `<div class="kpi k-${k}">${icon(ic || KPI_IC[k], 'kic')}<b>${v}</b><span>${esc(l)}</span><small>${esc(sub)}</small></div>`;
 
 /* ---------- navegação ---------- */
@@ -350,7 +334,7 @@ VIEWS.welcome = () => ({ title:APP_NAME, html:`
     <p class="muted">Entre com a <b>mesma conta</b> que você usa no SGST - Documentos. As ocorrências, os setores e os custos já registrados aparecem aqui.</p>
     <button class="btn primary full" data-act="join">Entrar com a conta do SGST - Documentos</button>
     <p class="small muted" style="margin-top:14px">Primeira vez? Importe o backup (.json) da versão anterior ou comece do zero.</p>
-    <button class="btn full" data-act="import">Importar backup</button>
+    <button class="btn full" data-act="import"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18h.01" /><path d="M12 2v8" /><rect x="2" y="14" width="20" height="8" rx="2" /><path d="M6 18h.01" /><path d="m15 5-3-3-3 3" /></svg> Importar backup</button>
     <button class="btn full" data-act="fresh">Começar sem dados</button>
     <p class="small muted">Versão ${VERSION}</p>
   </div>`,
@@ -375,10 +359,10 @@ VIEWS.home = () => {
     <button class="btn primary full regbig" id="newocc">${icon('plus')} Registrar acidente ou incidente</button>
     ${si.crit.length || si.warn.length ? `<div style="margin-top:12px">${sitHTML(true)}</div>` : ''}
     <section class="dpanel czhome" id="czhome" style="margin-top:12px"><div class="row" style="align-items:flex-start"><div class="grow"><h3>Cruz da Segurança</h3><p class="lead">${esc(ymLabel(today().slice(0,7)))} · ${(() => { const d = diasSemAcidente(); return d===null ? 'nenhum acidente registrado' : `<b>${d}</b> dia${d===1?'':'s'} sem acidente`; })()}</p></div></div>${cruzHTML(today().slice(0,7), '')}</section>
-    <button class="dashlink" id="dashgo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></svg><span><b>Dashboard</b><small>Indicadores, Cruz da Segurança e modo apresentação</small></span><svg width="20" height="20" viewBox="0 0 24 24" style="width:20px;height:20px;color:#fff"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="dashlink" id="dashgo">${icon('chart-column')}<span><b>Dashboard</b><small>Indicadores, Cruz da Segurança e modo apresentação</small></span>${icon('chevron-right','dl-arrow')}</button>
     <div class="mods" style="margin-top:12px">
-      <button class="mod occ" data-mod="occs"><span class="mico">${icon('alert')}</span><span class="grow"><h3>Ocorrências ${lv(si.crit.length, (S.occurrences||[]).some(isOpenOcc))}</h3><p>Acidentes e incidentes, investigação e PDF</p><p>${esc(occSub)}</p></span></button>
-      <button class="mod ext" data-mod="costSet"><span class="mico">${icon('dollar')}</span><span class="grow"><h3>Custos dos acidentes ${lv(0, si.warn.some(x => x.v==='costSet'))}</h3><p>Afastamento, salário e custo operacional, por mês e por funcionário</p><p>${esc(costSub)}</p></span></button>
+      <button class="mod occ" data-mod="occs"><span class="mico">${icon('file-exclamation-point')}</span><span class="grow"><h3>Ocorrências ${lv(si.crit.length, (S.occurrences||[]).some(isOpenOcc))}</h3><p>Acidentes e incidentes, investigação e PDF</p><p>${esc(occSub)}</p></span></button>
+      <button class="mod ext" data-mod="costSet"><span class="mico">${icon('circle-dollar-sign')}</span><span class="grow"><h3>Custos dos acidentes ${lv(0, si.warn.some(x => x.v==='costSet'))}</h3><p>Afastamento, salário e custo operacional, por mês e por funcionário</p><p>${esc(costSub)}</p></span></button>
     </div>
     <p class="small muted" style="text-align:center;margin-top:22px">${APP_NAME} ${VERSION}</p>
   `, after(){
@@ -482,7 +466,7 @@ function occCard(o){
   return `<button class="card occ-${esc(o.eventType||'')}" data-occ="${o.id}">${occIcon(o.eventType)}<div class="grow">
     <div class="row occhd"><span class="title grow">${occNum(o)?`Nº ${esc(occNum(o))}`:esc(occLabel(o))}</span>${occStatusChip(o.status)}</div>
     <div class="occmeta"><b class="t-${o.eventType==='ACIDENTE'?'acc':'inc'}">${o.eventType==='ACIDENTE'?'Acidente':o.eventType==='INCIDENTE'?'Incidente':'Ocorrência'}</b> · ${fmtDate(o.eventDate)}${o.eventTime?' '+esc(o.eventTime):''} · ${esc(nameOf('workSectors',o.workSectorId)||o.exactLocation||'')}</div>
-    <div class="sub">${esc(o.personInvolved||'Sem pessoa informada')}${o.description ? ' — ' + esc((o.description||'').slice(0,140)) : ''}</div></div>${icon('chevron','chev')}</button>`;
+    <div class="sub">${esc(o.personInvolved||'Sem pessoa informada')}${o.description ? ' — ' + esc((o.description||'').slice(0,140)) : ''}</div></div>${icon('chevron-right','chev')}</button>`;
 }
 VIEWS.occs = (r) => {
   const f = r.f || 'open', q = (r.q||'').toLowerCase();
@@ -505,8 +489,8 @@ VIEWS.occs = (r) => {
     </div>
     <input class="search" type="search" placeholder="Buscar por pessoa, local ou descrição" value="${esc(r.q||'')}" id="q" aria-label="Buscar ocorrência">
     <div class="filters">${F.map(([k,l])=>`<button data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
-    <div class="row" style="margin-bottom:10px"><span class="muted small grow">${os.length} ocorrência${os.length===1?'':'s'}</span><button class="btn primary" id="newocc">${ICON.plus} Registrar ocorrência</button></div>
-    <div class="list">${os.map(occCard).join('') || '<div class="empty">Nenhuma ocorrência neste filtro.</div>'}</div>
+    <div class="row" style="margin-bottom:10px"><span class="muted small grow">${os.length} ocorrência${os.length===1?'':'s'}</span><button class="btn primary" id="newocc">${icon('plus')} Registrar ocorrência</button></div>
+    <div class="list">${os.map(occCard).join('') || '<div class="empty e-nf">Nenhuma ocorrência neste filtro.</div>'}</div>
   `, after(){
     const qi = $('#q'); qi.oninput = () => { r.q = qi.value; const pos=qi.selectionStart; render(); const n=$('#q'); n.focus(); n.setSelectionRange(pos,pos); };
     document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { r.f = b.dataset.f; render(); });
@@ -770,7 +754,7 @@ function ishView(a){
 }
 VIEWS.occ = (r) => {
   const o = byId('occurrences', r.id);
-  if(!o) return {title:'Ocorrência', html:'<div class="empty">Ocorrência não encontrada.</div>'};
+  if(!o) return {title:'Ocorrência', html:'<div class="empty e-nf">Ocorrência não encontrada.</div>'};
   const a = o.accidentDetails || {};
   const whys = LEGACY_WHYS.map(k=>a[k]).filter(Boolean);
   const secs = AD.map(([t,fs]) => {
@@ -779,7 +763,7 @@ VIEWS.occ = (r) => {
   }).join('');
   const just = r.justSaved;
   return { title: occNum(o) ? 'Nº '+occNum(o) : occLabel(o), html:`
-    ${just ? `<div class="panel stack" style="border-left:7px solid var(--ok);margin-bottom:12px"><div><b>${esc(occLabel(o))} registrada.</b></div><div class="small muted">Envie agora o resumo e o PDF completo por WhatsApp ou e-mail.</div><button class="btn primary full" id="sendnow">${ICON.share} Enviar agora</button></div>` : ''}
+    ${just ? `<div class="panel stack" style="border-left:7px solid var(--ok);margin-bottom:12px"><div><b>${esc(occLabel(o))} registrada.</b></div><div class="small muted">Envie agora o resumo e o PDF completo por WhatsApp ou e-mail.</div><button class="btn primary full" id="sendnow">${icon('share-2')} Enviar agora</button></div>` : ''}
     <div class="panel stack">
       <div class="row">${occIcon(o.eventType)}<span class="title grow">${esc(o.personInvolved||'Pessoa não informada')}</span>${occStatusChip(o.status)}</div>
       <div class="small muted">${fmtDate(o.eventDate)} ${esc(o.eventTime||'')} · ${esc(o.exactLocation||'')} · ${esc(nameOf('workSectors',o.workSectorId)||nameOf('units',o.unitId))}</div>
@@ -787,9 +771,9 @@ VIEWS.occ = (r) => {
       ${mediaHTML(o.media)}
     </div>
     <div class="actions" style="margin-top:12px">
-      <button class="btn primary" id="sendpdf">${ICON.share} Enviar PDF + resumo</button>
-      <button class="btn" id="edit">Editar / investigar</button>
-      <button class="btn" id="share">Só o resumo (texto)</button>
+      <button class="btn primary" id="sendpdf">${icon('share-2')} Enviar PDF + resumo</button>
+      <button class="btn" id="edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg> Editar / investigar</button>
+      <button class="btn" id="share"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> Só o resumo (texto)</button>
     </div>
     ${o.lastSentAt ? `<p class="small muted" style="margin:6px 0 0">Último envio: ${fmtDateTime(o.lastSentAt)}</p>` : ''}
     <div class="field" style="margin-top:12px"><label class="lbl" for="qs">Status</label>${sel('qs', o.status, OCC_STATUS, false).replace('<select','<select id="qs"')}</div>
@@ -804,7 +788,7 @@ VIEWS.occ = (r) => {
     </dl></div>
     ${whys.length ? `<h2>Análise dos 5 porquês (registro anterior)</h2><div class="panel"><ol class="why">${whys.map(w=>`<li>${esc(w)}</li>`).join('')}</ol>${a.conditionWhy1?`<p class="small"><b>Condição:</b> ${esc(a.conditionWhy1)}</p>`:''}</div>` : ''}
     ${secs}
-    <div style="margin-top:22px"><button class="btn danger full" id="del">Excluir ocorrência</button></div>
+    <div style="margin-top:22px"><button class="btn danger full" id="del"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> Excluir ocorrência</button></div>
   `, after(){
     $('#edit').onclick = () => go('occForm', {id:o.id});
     $('#share').onclick = () => shareText(occLabel(o), occSummaryText(o).replace(/\n\n_Relatório completo em PDF anexo._$/, ''));
@@ -884,7 +868,7 @@ VIEWS.occForm = (r) => {
     </fieldset>
     <fieldset><legend>Fotos</legend>
       <div id="media">${mediaHTML(o.media, true)}</div>
-      <label class="btn full" style="margin-top:8px">${ICON.plus} Adicionar fotos<input type="file" accept="image/*" multiple id="addphoto" class="hidden"></label>
+      <label class="btn full" style="margin-top:8px">${icon('image-plus')} Adicionar fotos<input type="file" accept="image/*" multiple id="addphoto" class="hidden"></label>
       <p class="small muted" style="margin:6px 0 0">Até 4 fotos. Elas são reduzidas para caber na sincronização.</p>
     </fieldset>
     <h2>Investigação</h2>
@@ -961,8 +945,6 @@ VIEWS.occForm = (r) => {
 /* =====================================================================
    CADASTROS: unidades, setores, áreas e locais (mesmo estilo do SG-EPI)
    ===================================================================== */
-const PENCIL = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-const XI = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const PLACE_LISTS_ALL = [
   {col:'units',       t:'Unidades / filiais',          ph:'Ex.: Fábrica Matriz',     pre:'UNI', hint:''},
   {col:'workSectors', t:'Setores de trabalho (SST)',   ph:'Ex.: Produção Temperado', pre:'WRK', parent:'units',   pf:'unitId',   hint:'Usados em ocorrências, riscos e colaboradores.'},
@@ -984,8 +966,8 @@ const placeChildren = (col, id) => col==='units' ? (S.workSectors||[]).filter(x 
 VIEWS.places = (r) => {
   const row = (L, x) => {
     const ed = r.edit === x.id, use = placeUsage(L.col, x.id), par = L.parent ? nameOf(L.parent, x[L.pf]) : '';
-    if(ed) return `<div class="lrow editing"><input type="text" data-in value="${esc(x.name)}" aria-label="Novo nome"><button class="btn primary" data-save="${L.col}">Salvar</button><button class="ib" data-cancel aria-label="Cancelar">${XI}</button></div>`;
-    return `<div class="lrow"><span class="nm">${esc(x.name)}<span class="ct">${esc([par, use.join(' · ') || 'Sem uso'].filter(Boolean).join(' · '))}</span></span><button class="ib" data-ed="${x.id}" aria-label="Editar ${esc(x.name)}">${PENCIL}</button><button class="ib del" data-del="${L.col}|${x.id}" aria-label="Excluir ${esc(x.name)}">${XI}</button></div>`;
+    if(ed) return `<div class="lrow editing"><input type="text" data-in value="${esc(x.name)}" aria-label="Novo nome"><button class="btn primary" data-save="${L.col}">Salvar</button><button class="ib" data-cancel aria-label="Cancelar" title="Cancelar">${icon('x','i22')}</button></div>`;
+    return `<div class="lrow"><span class="nm">${esc(x.name)}<span class="ct">${esc([par, use.join(' · ') || 'Sem uso'].filter(Boolean).join(' · '))}</span></span><button class="ib" data-ed="${x.id}" aria-label="Editar ${esc(x.name)}" title="Editar">${icon('pencil','i22')}</button><button class="ib del" data-del="${L.col}|${x.id}" aria-label="Excluir ${esc(x.name)}" title="Excluir">${icon('trash-2','i22')}</button></div>`;
   };
   const sorted = L => [...(S[L.col]||[])].sort((a,b) => (L.parent ? nameOf(L.parent, a[L.pf]).localeCompare(nameOf(L.parent, b[L.pf]), 'pt-BR') : 0) || String(a.name).localeCompare(String(b.name), 'pt-BR'));
   return { title:'Unidades, setores e locais', html:`
@@ -994,7 +976,7 @@ VIEWS.places = (r) => {
       <header><h3>${li+1}. ${esc(L.t)}</h3><button class="addbtn" data-add="${L.col}" aria-label="Adicionar em ${esc(L.t)}">+</button></header>
       <div class="lrows">
         ${L.hint ? `<p class="small muted" style="margin:0 4px">${esc(L.hint)}</p>` : ''}
-        ${r.add === L.col ? (L.parent && !parents.length ? `<p class="small" style="margin:4px">Cadastre primeiro ${L.parent==='units' ? 'uma unidade' : 'uma área da planta'}.</p>` : `<div class="lrow editing" style="flex-wrap:wrap">${L.parent && parents.length > 1 ? `<select data-par aria-label="${L.parent==='units'?'Unidade':'Área'}" style="flex:1 1 100%;min-height:42px">${parents.map(p => `<option value="${p.id}" ${p.id===r.lastPar?.[L.col]?'selected':''}>${esc(p.name)}</option>`).join('')}</select>` : ''}<input type="text" data-in placeholder="${esc(L.ph)}" aria-label="Nome"><button class="btn primary" data-save="${L.col}">Adicionar</button><button class="ib" data-cancel aria-label="Cancelar">${XI}</button></div>`) : ''}
+        ${r.add === L.col ? (L.parent && !parents.length ? `<p class="small" style="margin:4px">Cadastre primeiro ${L.parent==='units' ? 'uma unidade' : 'uma área da planta'}.</p>` : `<div class="lrow editing" style="flex-wrap:wrap">${L.parent && parents.length > 1 ? `<select data-par aria-label="${L.parent==='units'?'Unidade':'Área'}" style="flex:1 1 100%;min-height:42px">${parents.map(p => `<option value="${p.id}" ${p.id===r.lastPar?.[L.col]?'selected':''}>${esc(p.name)}</option>`).join('')}</select>` : ''}<input type="text" data-in placeholder="${esc(L.ph)}" aria-label="Nome"><button class="btn primary" data-save="${L.col}">Adicionar</button><button class="ib" data-cancel aria-label="Cancelar" title="Cancelar">${icon('x','i22')}</button></div>`) : ''}
         ${sorted(L).map(x => row(L, x)).join('') || (r.add === L.col ? '' : '<p class="small muted" style="margin:6px 4px">Nenhum item. Toque em + para adicionar.</p>')}
       </div>
     </section>`; }).join('')}
@@ -1088,7 +1070,7 @@ function cruzHTML(ym, ws, opts={}){
   const lst = Object.values(M), past = lst.filter(v => v.k !== 'fut');
   const nAcc = lst.filter(v => v.k==='acc').length, nInc = lst.filter(v => v.k==='inc').length, nOk = past.filter(v => v.k==='ok').length;
   return `<div class="cruzwrap">
-    ${opts.nav ? `<div class="cznav"><button class="ib" data-cm="-1" aria-label="Mês anterior"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><b>${esc(ymLabel(ym))}</b><button class="ib" data-cm="1" aria-label="Próximo mês" ${ym >= t.slice(0,7) ? 'disabled' : ''}><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>` : ''}
+    ${opts.nav ? `<div class="cznav"><button class="ib" data-cm="-1" aria-label="Mês anterior" title="Mês anterior">${icon('chevron-left','i22')}</button><b>${esc(ymLabel(ym))}</b><button class="ib" data-cm="1" aria-label="Próximo mês" ${ym >= t.slice(0,7) ? 'disabled' : ''} title="Próximo mês">${icon('chevron-right','i22')}</button></div>` : ''}
     <div class="cruz" role="img" aria-label="Cruz da segurança de ${esc(ymLabel(ym))}: ${nOk} dias sem ocorrência, ${nInc} dias com incidente, ${nAcc} dias com acidente">${cells}</div>
     <div class="czleg"><span><i class="k-ok"></i>Sem ocorrência (${nOk})</span><span><i class="k-inc"></i>Incidente (${nInc})</span><span><i class="k-acc"></i>Acidente (${nAcc})</span></div>
   </div>`;
@@ -1141,12 +1123,12 @@ function dashData(p, ws, ym){
 function dashSections(dd){
   const S2 = [], st = dd.wsName ? ' · setor '+dd.wsName : '';
   S2.push({id:'kpi', t:'O período em números', sub:`${dd.periodName}: ${dd.rangeLabel}${st}`, body:`<div class="kpis">
-    ${kpiBox(dd.dias===null ? '—' : nf(dd.dias), 'Dias sem acidente', dd.dias===null ? 'nenhum acidente registrado' : 'desde o último acidente', 'info', 'shield')}
-    ${kpiBox(nf(dd.acc), 'Acidentes', `${dd.pl.com} com afastamento`, dd.acc ? 'venc' : 'ok', 'cross')}
-    ${kpiBox(nf(dd.pl.quase), 'Incidentes e quase acidentes', 'no período', dd.pl.quase ? 'warn' : 'ok', 'alert')}
+    ${kpiBox(dd.dias===null ? '—' : nf(dd.dias), 'Dias sem acidente', dd.dias===null ? 'nenhum acidente registrado' : 'desde o último acidente', 'info', 'shield-check')}
+    ${kpiBox(nf(dd.acc), 'Acidentes', `${dd.pl.com} com afastamento`, dd.acc ? 'venc' : 'ok', 'siren')}
+    ${kpiBox(nf(dd.pl.quase), 'Incidentes e quase acidentes', 'no período', dd.pl.quase ? 'warn' : 'ok', 'triangle-alert')}
     ${kpiBox(nf(dd.occOpen), 'Ocorrências em aberto', 'análise ou investigação pendente', dd.occOpen ? 'warn' : 'ok', 'clock')}
-    ${kpiBox(nf(dd.lostDays), 'Dias de afastamento', 'somados no período', dd.lostDays ? 'venc' : 'ok', 'calendar')}
-    ${kpiBox(dd.cost.total ? fmtRk(dd.cost.total) : '—', 'Custo dos acidentes', dd.cost.total ? 'estimado no período' : 'nenhum custo lançado', dd.cost.total ? 'info' : 'n', 'dollar')}</div>`});
+    ${kpiBox(nf(dd.lostDays), 'Dias de afastamento', 'somados no período', dd.lostDays ? 'venc' : 'ok', 'calendar-days')}
+    ${kpiBox(dd.cost.total ? fmtRk(dd.cost.total) : '—', 'Custo dos acidentes', dd.cost.total ? 'estimado no período' : 'nenhum custo lançado', dd.cost.total ? 'info' : 'n', 'circle-dollar-sign')}</div>`});
   S2.push({id:'cruz', span:true, t:'Cruz da Segurança', sub:`${ymLabel(dd.ym)}${st} · cada quadrado é um dia do mês`, body:`<div class="czsplit">${cruzHTML(dd.ym, dd.ws, {nav:true})}${placarHTML(placar(dd.ym+'-01', dd.ym+'-31', dd.ws))}</div>`});
   S2.push({id:'placar', t:'Placar de acidentes', sub:`${dd.periodName}: ${dd.rangeLabel}${st}`, body:placarHTML(dd.pl, false)});
   S2.push({id:'custo', span:true, t:'Custo dos acidentes', sub:`${dd.periodName}: ${dd.rangeLabel}${st} · salário dos dias de afastamento + custo operacional`, body:costSection(dd)});
@@ -1163,7 +1145,7 @@ VIEWS.dash = (r) => {
   const panel = x => `<section class="dpanel dp-${x.id}${x.span ? ' span2' : ''}"><header class="dph"><h3>${esc(x.t)}</h3><p class="lead">${esc(x.sub)}</p></header>${x.body}</section>`;
   return { title:'Dashboard', wide:true, html:`
     <div class="dhead"><div class="grow"><h2>${esc(S.company?.tradeName || S.company?.name || 'Segurança do trabalho')}</h2><div class="small muted">${esc(dd.rangeLabel)}${dd.wsName ? ' · '+esc(dd.wsName) : ''}</div></div>
-      <button class="btn presbtn" id="present"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg> Apresentar</button></div>
+      <button class="btn presbtn" id="present">${icon('play')} Apresentar</button></div>
     <div class="dbar"><div class="filters" role="group" aria-label="Período">${PERIODS.map(([k,l]) => `<button data-p="${k}" aria-pressed="${p===k}">${l}</button>`).join('')}</div>
       ${(S.workSectors||[]).length ? `<select id="ws" aria-label="Setor"><option value="">Todos os setores</option>${S.workSectors.map(w => `<option value="${w.id}" ${w.id===ws?'selected':''}>${esc(w.name)}</option>`).join('')}</select>` : ''}</div>
     ${sitHTML(false)}
@@ -1194,12 +1176,12 @@ function drawPres(){
   PRES.el.innerHTML = `<div class="stripe"></div>
     <div class="stage"><div class="slide" ${PRES.anim ? '' : 'style="animation:none"'}>${x.cover ? x.html : `<h2 class="st">${esc(x.t)}</h2><p class="sub">${esc(x.sub)}</p><div class="body">${x.body}</div>`}</div></div>
     <div class="foot">
-      <button data-pa="close" aria-label="Fechar apresentação"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button data-pa="prev" aria-label="Slide anterior" ${PRES.i===0?'disabled':''}><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button data-pa="close" aria-label="Fechar apresentação" title="Fechar (Esc)">${icon('x')}</button>
+      <button data-pa="prev" aria-label="Slide anterior" ${PRES.i===0?'disabled':''} title="Anterior">${icon('chevron-left')}</button>
       <div class="prog" aria-hidden="true">${sl.map((_,k) => `<i class="${k===PRES.i?'on':k<PRES.i?'done':''}"></i>`).join('')}</div>
       <span class="count" aria-live="polite">${PRES.i+1} / ${sl.length}</span>
-      <button data-pa="next" aria-label="Próximo slide"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button data-pa="auto" aria-pressed="${!!PRES.timer}" title="Passar sozinho a cada 12 segundos"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Auto</span></button>
+      <button data-pa="next" aria-label="Próximo slide" title="Próximo">${icon('chevron-right')}</button>
+      <button data-pa="auto" aria-pressed="${!!PRES.timer}" title="Passar sozinho a cada 12 segundos">${icon('play')}<span>Auto</span></button>
     </div>`;
   PRES.anim = false;
   PRES.el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = b.dataset.pa; if(a==='close') closePres(); else if(a==='prev') presGo(-1); else if(a==='next') presGo(1); else presAuto(); });
@@ -1309,7 +1291,7 @@ function costAccList(){
 }
 VIEWS.costOcc = (r) => {
   const o = byId('occurrences', r.id);
-  if(!o) return {title:'Custos', html:'<div class="empty">Acidente não encontrado.</div>'};
+  if(!o) return {title:'Custos', html:'<div class="empty e-nf">Acidente não encontrado.</div>'};
   return { title: occNum(o) ? 'Custos · Nº '+occNum(o) : 'Custos do acidente', html:`
   <div class="panel stack"><div><b>${esc(o.personInvolved||'Pessoa não informada')}</b></div><div class="small muted">${[fmtDate(o.eventDate), esc(o.exactLocation||''), lostDaysOf(o) ? lostDaysOf(o)+' dias de afastamento no registro' : 'sem dias de afastamento no registro'].filter(Boolean).join(' · ')}</div></div>
   <form id="f" autocomplete="off" style="margin-top:12px">${occCostFieldset(o)}
@@ -1445,7 +1427,7 @@ VIEWS.csvImp = (r) => {
   if(!CSVIMP) return {title:'Importar planilha', html:`
     <div class="panel stack"><p style="margin:0">Importe a planilha de acidentes do ano (arquivo <b>.csv</b> salvo pelo Excel). Cada linha vira uma ocorrência com número, setor, lesão, parte do corpo, atendimento e dias de afastamento.</p>
     <p class="small muted" style="margin:0">Linhas que já existem no app (mesma pessoa e mesma data) são puladas, então pode importar de novo sem duplicar.</p>
-    <label class="btn primary full">${ICON.plus} Escolher arquivo .csv<input type="file" id="csvf" class="hidden"></label></div>`,
+    <label class="btn primary full">${icon('file-up')} Escolher arquivo .csv<input type="file" id="csvf" class="hidden"></label></div>`,
     after(){ $('#csvf').onchange = async ev => { const f = ev.target.files[0]; if(!f) return;
       try{ const {list, bad} = csvToOccs(decodeCSV(await f.arrayBuffer()), f.name); if(!list.length) throw new Error('Nenhum acidente encontrado no arquivo.'); CSVIMP = {list, bad, name:f.name, status:'CONCLUÍDA'}; render(true); }
       catch(e){ toast(e.message || 'Não consegui ler o arquivo.'); } }; }};
@@ -1495,15 +1477,15 @@ VIEWS.more = () => {
     <div class="panel stack">
       <p style="margin:0">${cloudStatusText()}</p>
       ${pend && P.firebaseConfig ? `<p class="small muted" style="margin:0">${pend} alteraç${pend===1?'ão':'ões'} aguardando envio.</p>`:''}
-      <button class="btn full" id="cloud">${Cloud.user ? 'Gerenciar conta e sincronização' : 'Configurar sincronização'}</button>
+      <button class="btn full" id="cloud"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg> ${Cloud.user ? 'Gerenciar conta e sincronização' : 'Configurar sincronização'}</button>
     </div>
     <h2>Backup</h2>
     <div class="panel stack">
       <p class="small muted" style="margin:0">O backup deste app guarda só as ocorrências, os custos e os cadastros usados nelas. Você também pode importar o backup completo do SGST - Documentos (antigo SGTST Pocket): só a parte de acidentes entra aqui.</p>
-      <div class="actions"><button class="btn" id="exp">Exportar backup</button><button class="btn" id="imp">Importar backup</button></div>
+      <div class="actions"><button class="btn" id="exp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18h.01" /><path d="M12 2v8" /><path d="m15 7-3 3-3-3" /><path d="M6 18h.01" /><rect x="2" y="14" width="20" height="8" rx="2" /></svg> Exportar backup</button><button class="btn" id="imp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18h.01" /><path d="M12 2v8" /><rect x="2" y="14" width="20" height="8" rx="2" /><path d="M6 18h.01" /><path d="m15 5-3-3-3 3" /></svg> Importar backup</button></div>
     </div>
     <h2>Cadastros</h2>
-    <div class="panel stack"><button class="btn full" id="places">Unidades, setores e locais</button><button class="btn full" id="dashm">Dashboard e apresentação</button><button class="btn full" id="costm">Custos dos acidentes</button><button class="btn full" id="csvm">Importar planilha de acidentes (.csv)</button></div>
+    <div class="panel stack"><button class="btn full" id="places"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg> Unidades, setores e locais</button><button class="btn full" id="dashm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> Dashboard e apresentação</button><button class="btn full" id="costm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 18V6" /></svg> Custos dos acidentes</button><button class="btn full" id="csvm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" /></svg> Importar planilha de acidentes (.csv)</button></div>
     <h2>Outros módulos</h2>
     <div class="panel"><p class="small muted" style="margin:0">Extintores, checklists e riscos e desvios continuam no <b>SGST - Documentos</b>. Os dois apps usam a mesma conta: o que você registra aqui também aparece lá.</p></div>
     <h2>Dados neste aparelho</h2>
@@ -1692,7 +1674,7 @@ VIEWS.cloud = () => {
   const cfgTxt = P.firebaseConfig ? JSON.stringify(P.firebaseConfig, null, 2) : '';
   return { title:'Sincronização', html:`
     <div class="panel stack"><p style="margin:0">${cloudStatusText()}</p>
-      ${Cloud.user ? `<div class="actions"><button class="btn primary" id="now">Sincronizar agora</button><button class="btn" id="out">Sair da conta</button></div>` : ''}
+      ${Cloud.user ? `<div class="actions"><button class="btn primary" id="now"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg> Sincronizar agora</button><button class="btn" id="out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg> Sair da conta</button></div>` : ''}
     </div>
     ${P.firebaseConfig && Cloud.ready && !Cloud.user ? `
     <h2>Entrar</h2>
@@ -2039,7 +2021,7 @@ VIEWS.cloud = () => {
     }};
   };
 
-  VIEWS.noperm = () => ({ title:'Sem permissão', html:`<div class="dk-empty team-noperm">${icon('shield')}<b>Seu nível de acesso não permite esta tela</b><span>Você entrou como <b>${esc(roleLabel(Team.role()))}</b>. Se precisar, peça ao administrador para mudar o seu nível.</span><div class="actions"><button class="btn primary" id="np-home">Voltar ao início</button></div></div>`,
+  VIEWS.noperm = () => ({ title:'Sem permissão', html:`<div class="dk-empty team-noperm">${icon('lock')}<b>Seu nível de acesso não permite esta tela</b><span>Você entrou como <b>${esc(roleLabel(Team.role()))}</b>. Se precisar, peça ao administrador para mudar o seu nível.</span><div class="actions"><button class="btn primary" id="np-home">Voltar ao início</button></div></div>`,
     after(){ q('#np-home').onclick = () => { stack = [{v:'home'}]; render(true); }; }});
 
   VIEWS.account = () => {
@@ -2062,7 +2044,7 @@ VIEWS.cloud = () => {
       <div class="actions"><button class="btn" type="button" id="tnewu">Cadastrar novo usuário</button></div></div>
     <div id="tulist" class="stack">${Cloud.user && navigator.onLine ? '<div class="panel muted small">Carregando…</div>' : '<div class="panel muted small">Conecte-se à internet para ver e editar as contas.</div>'}</div>` : ''}
     <h2>Sair</h2>
-    <div class="panel stack"><p class="small muted" style="margin:0">Ao sair, este aparelho apaga a cópia local. Os dados continuam na nuvem.</p><button class="btn danger" id="tout">Sair da conta</button></div>`,
+    <div class="panel stack"><p class="small muted" style="margin:0">Ao sair, este aparelho apaga a cópia local. Os dados continuam na nuvem.</p><button class="btn danger" id="tout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg> Sair da conta</button></div>`,
     after(){
       q('#tout').onclick = () => Team.logout();
       if(Team.can('admin')){ const nb = q('#tnewu'); if(nb) nb.onclick = () => go('users'); teamList('account'); }
@@ -2135,7 +2117,7 @@ VIEWS.cloud = () => {
             ${owner ? '<span class="chip c-rec">Dono da conta · Administrador</span><span class="team-uact"><button class="btn" data-uname>Nome</button></span>' :
               `<select data-urole aria-label="Nível de ${esc(u.name || u.email)}" ${self ? 'disabled title="Você não pode mudar o seu próprio nível"' : ''}>${Object.entries(ROLES).map(([k,x]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select>
                <span class="chip ${act ? 'c-ok' : 'c-venc'}">${act ? 'Ativo' : 'Desativado'}</span>
-               <span class="team-uact"><button class="btn" data-ureset>Redefinir senha</button><button class="btn" data-uname>Nome</button>${self ? '' : `<button class="btn ${act ? 'danger' : ''}" data-uactive>${act ? 'Desativar' : 'Reativar'}</button>`}</span>`}
+               <span class="team-uact"><button class="btn" data-ureset><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg> Redefinir senha</button><button class="btn" data-uname>Nome</button>${self ? '' : `<button class="btn ${act ? 'danger' : ''}" data-uactive>${act ? 'Desativar' : 'Reativar'}</button>`}</span>`}
           </div>`;
         }).join('') + data.invites.map(i => `<div class="panel team-user inv"><span class="team-av">${esc(initials(i.name || i.email))}</span><span class="grow team-ui"><b>${esc(i.name || i.email)}</b><br><span class="small muted">${esc(i.email)} · convite pendente (${esc(roleLabel(i.role))})</span></span><span class="chip c-warn">Aguardando primeiro acesso</span></div>`).join('')
           || '<div class="panel muted small">Nenhum usuário cadastrado ainda.</div>';
@@ -2211,7 +2193,7 @@ VIEWS.cloud = () => {
     const s = Team.session();
     w.insertAdjacentHTML('afterbegin', `<h2>Conta e equipe</h2><div class="panel stack team-acc">
       <div class="row"><span class="team-av">${esc(initials(s.name || s.email))}</span><span class="grow"><b>${esc(s.name || s.email)}</b><br><span class="small muted">${esc(s.email)} · ${esc(roleLabel(s.role))}</span></span></div>
-      <div class="actions"><button class="btn" data-team="account">Minha conta</button>${Team.can('admin') ? '<button class="btn" data-team="users">Usuários</button>' : ''}<button class="btn danger" data-team="logout">Sair</button></div></div>`);
+      <div class="actions"><button class="btn" data-team="account"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.925 20.056a6 6 0 0 0-11.851.001" /><circle cx="12" cy="11" r="4" /><circle cx="12" cy="12" r="10" /></svg> Minha conta</button>${Team.can('admin') ? '<button class="btn" data-team="users"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg> Usuários</button>' : ''}<button class="btn danger" data-team="logout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg> Sair</button></div></div>`);
     w.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { const a = b.dataset.team; if(a === 'logout') Team.logout(); else go(a); });
     /* "Você": o nome vem do cadastro da equipe */
     const me = q('#me'); if(me){ const pn = me.closest('.panel'), h = pn && pn.previousElementSibling; if(pn) pn.style.display = 'none'; if(h && h.tagName === 'H2') h.style.display = 'none'; }
@@ -2401,7 +2383,7 @@ VIEWS.cloud = () => {
     if(!S || cur().v !== 'more' || (window.SGSTTeam && SGSTTeam.gated())) return;
     const w = document.querySelector('#view .wrap'); if(!w || w.querySelector('#pbi')) return;
     const anchor = [...w.querySelectorAll('h2')].find(h => /Cadastros/.test(h.textContent));
-    const html = `<h2>Power BI</h2><div class="panel stack"><p class="small muted" style="margin:0">Gera o Excel <b>${FILE_NAME}</b> com as tabelas prontas para o Power BI (ocorrências, partes do corpo, natureza da lesão, Ishikawa, fatores, EPIs, custos, setores e riscos). Substitua o arquivo antigo pelo novo e clique em <b>Atualizar</b> no Power BI.</p><button class="btn primary" id="pbi">${icon('chart')} Exportar para o Power BI (Excel)</button></div>`;
+    const html = `<h2>Power BI</h2><div class="panel stack"><p class="small muted" style="margin:0">Gera o Excel <b>${FILE_NAME}</b> com as tabelas prontas para o Power BI (ocorrências, partes do corpo, natureza da lesão, Ishikawa, fatores, EPIs, custos, setores e riscos). Substitua o arquivo antigo pelo novo e clique em <b>Atualizar</b> no Power BI.</p><button class="btn primary" id="pbi">${icon('file-chart-column')} Exportar para o Power BI (Excel)</button></div>`;
     if(anchor) anchor.insertAdjacentHTML('beforebegin', html); else w.insertAdjacentHTML('beforeend', html);
     document.querySelector('#pbi').onclick = ev => exportPBI(ev.currentTarget);
   };
@@ -2434,28 +2416,28 @@ VIEWS.cloud = () => {
   const typing = el => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   const absDays = o => Number(o.accidentDetails?.absenceDays) || 0;   // mesma regra do dashboard original
   const typeName = t => t==='ACIDENTE' ? 'Acidente' : t==='INCIDENTE' ? 'Incidente' : 'Ocorrência';
-  const SEARCH_SVG = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  const SEARCH_SVG = icon('search');
   const typeBadge = t => `<span class="dk-type ${t==='ACIDENTE' ? 't-acc' : t==='INCIDENTE' ? 't-inc' : ''}">${typeName(t)}</span>`;
 
   /* ---------- menu lateral (só módulos que existem no app) ---------- */
   const NAV = [
     {g:'Visão geral', items:[
-      {k:'home',    l:'Início',                ic:'home'},
-      {k:'dash',    l:'Dashboard',             ic:'chart', sc:'2'},
+      {k:'home',    l:'Início',                ic:'house'},
+      {k:'dash',    l:'Dashboard',             ic:'chart-column', sc:'2'},
     ]},
     {g:'Gestão de ocorrências', items:[
-      {k:'occs',    l:'Ocorrências',           ic:'alert', sc:'3', count:true},
+      {k:'occs',    l:'Ocorrências',           ic:'file-exclamation-point', sc:'3', count:true},
       {k:'new',     l:'Registrar ocorrência',  ic:'plus',  sc:'N'},
-      {k:'costSet', l:'Custos dos acidentes',  ic:'dollar', sc:'4'},
+      {k:'costSet', l:'Custos dos acidentes',  ic:'circle-dollar-sign', sc:'4'},
     ]},
     {g:'Cadastros e dados', items:[
-      {k:'places',  l:'Unidades e setores',    ic:'pin', sc:'5'},
-      {k:'csvImp',  l:'Importar planilha',     ic:'clipboard'},
+      {k:'places',  l:'Unidades e setores',    ic:'building-2', sc:'5'},
+      {k:'csvImp',  l:'Importar planilha',     ic:'file-up'},
     ]},
     {g:'Sistema', items:[
       {k:'users',   l:'Usuários',              ic:'users'},
-      {k:'cloud',   l:'Sincronização',         ic:'refresh'},
-      {k:'more',    l:'Configurações e backup', ic:'grid', sc:'6'},
+      {k:'cloud',   l:'Sincronização',         ic:'refresh-cw'},
+      {k:'more',    l:'Configurações e backup', ic:'settings', sc:'6'},
     ]},
   ];
   const NAV_FLAT = NAV.flatMap(g => g.items.map(x => ({...x, g:g.g})));
@@ -2479,7 +2461,7 @@ VIEWS.cloud = () => {
     nav.innerHTML = NAV.map(g => `<div class="dk-grp"><p class="dk-grp-t">${esc(g.g)}</p>${g.items.map(x =>
       `<button type="button" class="dk-item" data-dk="${x.k}" title="${esc(x.l)}${x.sc ? ' (tecla ' + x.sc + ')' : ''}">${icon(x.ic)}<span class="dk-lbl">${esc(x.l)}</span>${x.count ? '<span class="dk-count" data-dkcount hidden></span>' : ''}</button>`).join('')}</div>`).join('');
     nav.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if(b) navTo(b.dataset.dk); });
-    qs('#dkPresent').innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span class="dk-lbl">Modo apresentação</span>`;
+    qs('#dkPresent').innerHTML = `${icon('presentation')}<span class="dk-lbl">Modo apresentação</span>`;
     qs('#dkPresent').onclick = () => { if(!S) return; closePops(); openPres({}); };
     qs('#dkCollapse').onclick = toggleSide;
     qs('#dkUser').onclick = () => navTo(TM() && TM().session() ? 'account' : 'more');
@@ -2534,8 +2516,8 @@ VIEWS.cloud = () => {
     badge.hidden = !n; badge.textContent = n > 9 ? '9+' : String(n);
     qs('#dkBell').setAttribute('aria-label', n ? `Notificações: ${n}` : 'Notificações');
     pop.innerHTML = `<div class="dk-pop-h"><b>Notificações</b><span class="muted small">${list.length ? list.length + ' item' + (list.length > 1 ? 's' : '') : ''}</span></div>` +
-      (list.length ? `<div class="dk-pop-list">${list.map((x,i) => `<button type="button" class="dk-nitem n-${x.k}" data-ni="${i}"><i aria-hidden="true"></i><span><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${icon('chevron','chev')}</button>`).join('')}</div>`
-        : `<div class="dk-pop-empty">${icon('check-circle')}<b>Tudo em dia</b><span>Nenhuma pendência nas ocorrências, custos ou sincronização.</span></div>`);
+      (list.length ? `<div class="dk-pop-list">${list.map((x,i) => `<button type="button" class="dk-nitem n-${x.k}" data-ni="${i}"><i aria-hidden="true"></i><span><b>${esc(x.t)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${icon('chevron-right','chev')}</button>`).join('')}</div>`
+        : `<div class="dk-pop-empty">${icon('circle-check')}<b>Tudo em dia</b><span>Nenhuma pendência nas ocorrências, custos ou sincronização.</span></div>`);
     qsa('[data-ni]', pop).forEach(b => b.onclick = () => { closePops(); list[+b.dataset.ni].go(); });
   }
 
@@ -2549,7 +2531,7 @@ VIEWS.cloud = () => {
     occ.filter(o => normTxt([occNum(o), o.personInvolved, o.description, o.exactLocation, nameOf('workSectors', o.workSectorId), nameOf('units', o.unitId), o.eventType, o.status, fmtDate(o.eventDate)].join(' ')).includes(n))
       .slice(0, 7).forEach(o => out.push({kind:'occ', t:`${occNum(o) ? 'Nº ' + occNum(o) : typeName(o.eventType)} · ${o.personInvolved || 'Sem pessoa informada'}`, sub:`${typeName(o.eventType)} · ${fmtDate(o.eventDate)} · ${nameOf('workSectors', o.workSectorId) || o.exactLocation || 'Sem setor'}`, ic: o.eventType === 'ACIDENTE' ? 'cross' : 'alert', acc: o.eventType === 'ACIDENTE',
         go:() => { stack = [{v:'occs', f:'all'}]; go('occ', {id:o.id}); }}));
-    out.push({kind:'all', t:`Ver todas as ocorrências com “${trim(q)}”`, sub:'Abre a lista filtrada', ic:'file', go:() => { stack = [{v:'occs', f:'all', q:trim(q), pg:1}]; render(true); }});
+    out.push({kind:'all', t:`Ver todas as ocorrências com “${trim(q)}”`, sub:'Abre a lista filtrada', ic:'search', go:() => { stack = [{v:'occs', f:'all', q:trim(q), pg:1}]; render(true); }});
     return out;
   }
   function drawSearch(){
@@ -2593,13 +2575,13 @@ VIEWS.cloud = () => {
     const w = who(), pop = qs('#dkProfMenu');
     pop.innerHTML = `<div class="dk-pop-h dk-me"><span class="dk-av">${esc(w.ini)}</span><span><b>${esc(w.label)}</b><small>${esc(w.sub)}</small></span></div>
       <div class="dk-pop-list">
-        ${TM() && TM().session() ? `<button type="button" data-pm="account">${icon('badge')}<span>Minha conta e senha</span></button>` : `<button type="button" data-pm="more">${icon('edit')}<span>Seu nome e configurações</span></button>`}
+        ${TM() && TM().session() ? `<button type="button" data-pm="account">${icon('circle-user-round')}<span>Minha conta e senha</span></button>` : `<button type="button" data-pm="more">${icon('settings')}<span>Seu nome e configurações</span></button>`}
         ${TM() && TM().can('admin') && TM().session() ? `<button type="button" data-pm="users">${icon('users')}<span>Usuários da equipe</span></button>` : ''}
-        <button type="button" data-pm="cloud">${icon('refresh')}<span>Sincronização</span></button>
-        <button type="button" data-pm="backup">${icon('paperclip')}<span>Exportar backup agora</span></button>
-        <button type="button" data-pm="theme">${icon('sparkles')}<span>${Theme.get() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}</span></button>
-        <button type="button" data-pm="keys">${icon('grid')}<span>Atalhos de teclado</span><kbd>?</kbd></button>
-        ${TM() && TM().session() ? `<button type="button" data-pm="logout" class="dk-pm-out">${icon('x-circle')}<span>Sair da conta</span></button>` : ''}
+        <button type="button" data-pm="cloud">${icon('refresh-cw')}<span>Sincronização</span></button>
+        <button type="button" data-pm="backup">${icon('hard-drive-download')}<span>Exportar backup agora</span></button>
+        <button type="button" data-pm="theme">${icon(Theme.get() === 'dark' ? 'sun' : 'moon')}<span>${Theme.get() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}</span></button>
+        <button type="button" data-pm="keys">${icon('keyboard')}<span>Atalhos de teclado</span><kbd>?</kbd></button>
+        ${TM() && TM().session() ? `<button type="button" data-pm="logout" class="dk-pm-out">${icon('log-out')}<span>Sair da conta</span></button>` : ''}
       </div>
       <p class="dk-pop-foot">SGST Acidentes · núcleo ${esc(VERSION)} · desktop ${DK_VERSION}</p>`;
     qsa('[data-pm]', pop).forEach(b => b.onclick = () => {
@@ -2653,7 +2635,7 @@ VIEWS.cloud = () => {
     const org = qs('#dkOrg');
     if(S && !gated()){
       const co = trim(S.company?.tradeName || S.company?.name), un = S.units || [];
-      org.innerHTML = `${icon('badge')}<span><b>${esc(co || 'Empresa')}</b><small>${esc(un.length === 1 ? un[0].name : un.length ? un.length + ' unidades' : 'Nenhuma unidade cadastrada')}</small></span>`;
+      org.innerHTML = `${icon('building-2')}<span><b>${esc(co || 'Empresa')}</b><small>${esc(un.length === 1 ? un[0].name : un.length ? un.length + ' unidades' : 'Nenhuma unidade cadastrada')}</small></span>`;
       org.title = 'Unidades e setores'; org.hidden = false;
     } else org.hidden = true;
     const w = who();
@@ -2678,11 +2660,11 @@ VIEWS.cloud = () => {
     const incY = occ.filter(o => o.eventType === 'INCIDENTE' && occDay(o).startsWith(y)).length;
     const lost = accY.reduce((s,o) => s + absDays(o), 0);
     return `<div class="kpis dk-kpis">
-      ${kpiBox(d === null ? '—' : nf(d), 'Dias sem acidente', d === null ? 'nenhum acidente registrado' : 'desde o último acidente', 'info', 'shield')}
+      ${kpiBox(d === null ? '—' : nf(d), 'Dias sem acidente', d === null ? 'nenhum acidente registrado' : 'desde o último acidente', 'info', 'shield-check')}
       ${kpiBox(nf(open), 'Ocorrências em aberto', 'análise ou investigação pendente', open ? 'warn' : 'ok', 'clock')}
-      ${kpiBox(nf(accY.length), 'Acidentes em ' + y, 'registrados no ano', accY.length ? 'venc' : 'ok', 'cross')}
-      ${kpiBox(nf(incY), 'Incidentes em ' + y, 'registrados no ano', incY ? 'warn' : 'ok', 'alert')}
-      ${kpiBox(nf(lost), 'Dias de afastamento', 'acidentes de ' + y, lost ? 'venc' : 'ok', 'calendar')}
+      ${kpiBox(nf(accY.length), 'Acidentes em ' + y, 'registrados no ano', accY.length ? 'venc' : 'ok', 'siren')}
+      ${kpiBox(nf(incY), 'Incidentes em ' + y, 'registrados no ano', incY ? 'warn' : 'ok', 'triangle-alert')}
+      ${kpiBox(nf(lost), 'Dias de afastamento', 'acidentes de ' + y, lost ? 'venc' : 'ok', 'calendar-days')}
     </div>`;
   }
 
@@ -2727,9 +2709,9 @@ VIEWS.cloud = () => {
       <td class="c-r">${o.eventType === 'ACIDENTE' ? (d ? `<b>${d}</b>` : '0') : '<span class="muted">—</span>'}</td>
       <td>${occStatusChip(o.status)}</td>
       <td class="c-act"><span class="dk-acts">
-        <button type="button" class="dk-ib" data-ra="view" title="Abrir ocorrência" aria-label="Abrir">${icon('chevron')}</button>
-        <button type="button" class="dk-ib" data-ra="edit" title="Editar / investigar" aria-label="Editar">${icon('edit')}</button>
-        <button type="button" class="dk-ib" data-ra="pdf" title="Gerar e enviar PDF" aria-label="PDF">${icon('file')}</button>
+        <button type="button" class="dk-ib" data-ra="view" title="Abrir ocorrência" aria-label="Abrir">${icon('chevron-right')}</button>
+        <button type="button" class="dk-ib" data-ra="edit" title="Editar / investigar" aria-label="Editar">${icon('pencil')}</button>
+        <button type="button" class="dk-ib" data-ra="pdf" title="Gerar e enviar PDF" aria-label="PDF">${icon('file-down')}</button>
       </span></td></tr>`;
   }
   function drawOccTable(r){
@@ -2740,11 +2722,11 @@ VIEWS.cloud = () => {
     const anyFilter = (r.f && r.f !== 'all') || r.q || r.ws || r.yr;
     qs('#dkCount').textContent = `${nf(os.length)} ocorrência${os.length === 1 ? '' : 's'}`;
     if(!os.length){
-      box.innerHTML = `<div class="dk-empty">${icon('file')}<b>${(S.occurrences||[]).length ? 'Nenhuma ocorrência com esses filtros' : 'Nenhuma ocorrência registrada ainda'}</b><span>${(S.occurrences||[]).length ? 'Mude a situação, o setor, o ano ou a pesquisa.' : 'Registre o primeiro acidente ou incidente, ou importe a planilha do ano.'}</span>
+      box.innerHTML = `<div class="dk-empty">${icon((S.occurrences||[]).length ? 'search-x' : 'inbox')}<b>${(S.occurrences||[]).length ? 'Nenhuma ocorrência com esses filtros' : 'Nenhuma ocorrência registrada ainda'}</b><span>${(S.occurrences||[]).length ? 'Mude a situação, o setor, o ano ou a pesquisa.' : 'Registre o primeiro acidente ou incidente, ou importe a planilha do ano.'}</span>
         <div class="actions">${anyFilter && (S.occurrences||[]).length ? '<button type="button" class="btn" id="dkClear">Limpar filtros</button>' : ''}<button type="button" class="btn primary" data-dknew>${icon('plus')} Registrar ocorrência</button></div></div>`;
     } else {
       box.innerHTML = `<div class="dk-tscroll"><table class="dk-table"><caption class="sr-only">Ocorrências: clique numa linha para abrir. Clique no título de uma coluna para ordenar.</caption>
-        <thead><tr>${COLS.map(c => `<th scope="col" class="${c.cls || ''}" aria-sort="${sk === c.k ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${c.k}">${esc(c.l)}<span class="dk-sort" aria-hidden="true">${sk === c.k ? (dir === 'asc' ? '▲' : '▼') : '↕'}</span></button></th>`).join('')}<th scope="col" class="c-act"><span class="sr-only">Ações</span></th></tr></thead>
+        <thead><tr>${COLS.map(c => `<th scope="col" class="${c.cls || ''}" aria-sort="${sk === c.k ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${c.k}">${esc(c.l)}<span class="dk-sort" aria-hidden="true">${icon(sk === c.k ? (dir === 'asc' ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down')}</span></button></th>`).join('')}<th scope="col" class="c-act"><span class="sr-only">Ações</span></th></tr></thead>
         <tbody>${slice.map(occRow).join('')}</tbody></table></div>
         <div class="dk-pager"><span class="muted small">Mostrando ${nf(from + 1)}–${nf(from + slice.length)} de ${nf(os.length)}</span>
           <label class="small muted dk-ps">Linhas por página <select id="dkPs">${[25,50,100].map(n => `<option ${n === ps ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2801,8 +2783,8 @@ VIEWS.cloud = () => {
           </div>
         </div>
         <div class="dk-tbar2"><span class="dk-tcount" id="dkCount" aria-live="polite"></span><span class="grow"></span>
-          <button type="button" class="btn" id="dkExport" title="Baixar a lista filtrada como planilha (.csv, abre no Excel)">${icon('paperclip')} Exportar planilha</button>
-          ${window.SGSTPowerBI ? `<button type="button" class="btn" id="dkPbi" title="Excel com todas as tabelas para o Power BI">${icon('chart')} Power BI</button>` : ''}
+          <button type="button" class="btn" id="dkExport" title="Baixar a lista filtrada como planilha (.csv, abre no Excel)">${icon('sheet')} Exportar planilha</button>
+          ${window.SGSTPowerBI ? `<button type="button" class="btn" id="dkPbi" title="Excel com todas as tabelas para o Power BI">${icon('file-chart-column')} Power BI</button>` : ''}
           <button type="button" class="btn primary" id="newocc">${icon('plus')} Registrar ocorrência</button></div>
         <div id="dkTbl"></div>
       </section>`,
@@ -2833,7 +2815,7 @@ VIEWS.cloud = () => {
     box.innerHTML = `
       <div class="dk-hero"><div class="grow"><p class="dk-eyebrow">${esc(now.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}))}</p>
         <h2 class="dk-h">${fn ? 'Olá, ' + esc(fn) : 'Visão geral da segurança'}</h2><p class="muted dk-lead">${esc(co ? co + ' · ' : '')}acidentes, incidentes, investigações e custos</p></div>
-        <div class="dk-hero-act"><button type="button" class="btn" id="dkPres2"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg> Apresentar</button></div></div>
+        <div class="dk-hero-act"><button type="button" class="btn" id="dkPres2">${icon('play')} Apresentar</button></div></div>
       ${kpiStrip()}
       <div class="dk-hgrid"><div class="dk-hmain"></div><div class="dk-hside"></div></div>`;
     const main = qs('.dk-hmain', box), side = qs('.dk-hside', box);
@@ -2843,7 +2825,7 @@ VIEWS.cloud = () => {
     const rc = document.createElement('section'); rc.className = 'dk-card';
     rc.innerHTML = `<header class="dk-card-h"><div><h3>Últimas ocorrências</h3><p class="lead">As mais recentes pela data do evento</p></div><button type="button" class="btn" id="dkAll">Ver todas</button></header>
       ${recent.length ? `<div class="dk-tscroll"><table class="dk-table dk-compact"><thead><tr><th>Nº</th><th>Tipo</th><th>Data</th><th>Pessoa envolvida</th><th>Setor</th><th>Status</th></tr></thead><tbody>${recent.map(o => `<tr data-occ="${esc(o.id)}" tabindex="0" class="${o.eventType === 'ACIDENTE' ? 'r-acc' : 'r-inc'}"><td class="c-num"><b>${esc(occNum(o) || '—')}</b></td><td>${typeBadge(o.eventType)}</td><td class="c-nw">${fmtDate(o.eventDate)}</td><td><b>${esc(o.personInvolved || '—')}</b></td><td>${esc(nameOf('workSectors', o.workSectorId) || '—')}</td><td>${occStatusChip(o.status)}</td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="dk-empty">${icon('file')}<b>Nenhuma ocorrência registrada</b><span>Os registros aparecem aqui assim que forem salvos ou importados.</span></div>`}`;
+        : `<div class="dk-empty">${icon('inbox')}<b>Nenhuma ocorrência registrada</b><span>Os registros aparecem aqui assim que forem salvos ou importados.</span></div>`}`;
     main.appendChild(rc);
     if(mods) main.appendChild(mods);
     if(cz) side.appendChild(cz);
@@ -2978,7 +2960,7 @@ VIEWS.cloud = () => {
   ENH.dash = () => {
     const p = qs('#present'); if(!p || !window.SGSTPowerBI || qs('#dkPbi2')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'dkPbi2'; b.title = 'Excel com todas as tabelas para o Power BI';
-    b.innerHTML = `${icon('chart')} Exportar para Power BI`; b.onclick = () => SGSTPowerBI.exportPBI(b);
+    b.innerHTML = `${icon('file-chart-column')} Exportar para Power BI`; b.onclick = () => SGSTPowerBI.exportPBI(b);
     p.parentElement.insertBefore(b, p); p.parentElement.classList.add('dk-dhead-act');
   };
   ENH.cloud = groupSections;
@@ -3004,7 +2986,7 @@ VIEWS.cloud = () => {
     catch(e){
       console.error('[SGST] erro ao montar a tela', e);
       const v = qs('#view');
-      v.innerHTML = `<div class="wrap"><div class="dk-empty dk-errbox" role="alert">${icon('x-circle')}<b>Não foi possível abrir esta tela</b><span>${esc(e && e.message || e)}</span><span class="small">Seus dados não foram alterados.</span><div class="actions"><button type="button" class="btn primary" id="dkErrHome">Voltar ao início</button></div></div></div>`;
+      v.innerHTML = `<div class="wrap"><div class="dk-empty dk-errbox" role="alert">${icon('circle-x')}<b>Não foi possível abrir esta tela</b><span>${esc(e && e.message || e)}</span><span class="small">Seus dados não foram alterados.</span><div class="actions"><button type="button" class="btn primary" id="dkErrHome">Voltar ao início</button></div></div></div>`;
       qs('#dkErrHome').onclick = () => { stack = [{v:'home'}]; render(true); };
     }
     try{ if(S && !gated()) qs('#view').dataset.view = cur().v; applyEnh(); }catch(e){ console.error('[SGST desktop]', e); }

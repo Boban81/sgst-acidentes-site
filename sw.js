@@ -4,8 +4,8 @@
    sem internet usa a cópia guardada. Não guarda dados de ocorrências
    (eles ficam no IndexedDB do navegador) e não intercepta o Firebase
    (login e banco passam direto). */
-const CACHE = 'sgst-acidentes-1.5.0-2.1.0-1.0.0';
-const CORE = ['./', 'index.html', 'css/sgst-base.css', 'css/sgst-team.css', 'css/desktop.css', 'css/sgst-marca.css', 'js/sgst-app.js', 'assets/logo-sgst-acidentes.svg', 'assets/marca-sgsst.svg', 'manifest.webmanifest'];
+const CACHE = 'sgst-acidentes-1.6.0-2.1.0-1.0.0';
+const CORE = ['./', 'index.html', 'css/sgst-base.css', 'css/sgst-team.css', 'css/desktop.css', 'css/sgst-marca.css', 'css/sgst-icones.css', 'js/sgst-app.js', 'assets/logo-sgst-acidentes.svg', 'assets/marca-sgsst.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
